@@ -52,7 +52,16 @@
 						</div>
 						<div class="post-content ms-0">
 							<div class="post-meta">
-								<span><i class="far fa-user"></i>By<a href="#">@Map!.Source</a></span>
+								<span><i class="far fa-user"></i>By
+									@if (Map!.Source == "Arizona Department of Transportation (ADOT)")
+									{
+										<a href="https://azdot.gov/" target="_blank" rel="noopener noreferrer">@Map.Source</a>
+									}
+									else
+									{
+										<a href="#">@Map.Source</a>
+									}
+								</span>
 								<span><i class="far fa-folder"></i> <a href="#">Lifestyle</a>, <a href="#">Design</a> </span>
 							</div>
 							<p>@Map!.LongDescription</p>

@@ -21,16 +21,9 @@ namespace Portfolio.UI.Pages
         {
             if (firstRender && !_pluginsInitialized)
             {
-                try
-                {
-                    await Task.Delay(150);
-                    await JSRuntime.InvokeVoidAsync("interop.initializeAboutPagePlugins");
-                    _pluginsInitialized = true;
-                }
-                catch (Exception ex)
-                {
-                    //Console.WriteLine($"Error initializing About page plugins: {ex.Message}");
-                }
+                await Task.Delay(150);
+                await JSRuntime.InvokeVoidAsync("interop.initializeAboutPagePlugins");
+                _pluginsInitialized = true;
             }
         }
 
@@ -44,10 +37,6 @@ namespace Portfolio.UI.Pages
                 StateHasChanged();
 
                 await JSRuntime.InvokeVoidAsync("downloadFile", _resumeUrl, "Mark_Hollingsworth_Resume.pdf");
-            }
-            catch (Exception ex)
-            {
-                //Console.WriteLine($"Error downloading resume: {ex.Message}");
             }
             finally
             {
