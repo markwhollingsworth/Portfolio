@@ -10,5 +10,6 @@ namespace Portfolio.Shared.Models
         public CoinDenomination DenominationId { get; set; }
         public Mint MintId { get; set; }
         public int Quantity { get; set; }
+        public string? PrimaryImageUrl { get; set; }
     }
 }

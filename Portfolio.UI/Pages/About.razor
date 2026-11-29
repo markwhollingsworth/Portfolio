@@ -1,195 +1,390 @@
 ﻿@page "/about"
 @inject IConfiguration Configuration
 @namespace Portfolio.UI.Pages
+@using Microsoft.AspNetCore.Components.Sections
 
-<div class="container">
-    <div class="row">
-        <div class="my-3 fs-5">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <NavLink href="/">
-                            Home
-                        </NavLink>
-                    </li>
-                    <li class="breadcrumb-item">
-                        About
-                    </li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-</div>
-<div class="container">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm col-md col-lg col-xl">
-                    <div class="jumbotron jumbotron-fluid text-center">
-                        <h3 class="display-4">
-                            About this website
-                        </h3>
-                        <p class="lead text-dark">
-                            The story of this website begins in 2012.  I had created a website called Old Arizona Roads.
-                            At the time, I was on the way out of college, and was deeply interested in highways.  Old Arizona Roads
-                            was a website built using HTML, CSS, Javascript, and Azure Blob Storage.  While the site was functional
-                            and helped me learn about application development, it was difficult to maintain.
-                        </p>
-                        <p class="lead text-dark">
-                            Fast forward to 2023, nearly 11 years after starting in software development, and I wanted to learn how
-                            to use Blazor to develop single page applications.  This website was originally born out of a desire to
-                            learn Blazor, and also re-develop Old Arizona Roads.  I also have an interest in coin collecting, so this
-                            site is also an outlet to track the collectibles that I own.
-                        </p>
+<HeadContent>
+    @*     <link id="skinCSS" rel="stylesheet" href="~/css/skins/default.css">
+ @*    <link rel="stylesheet" href="~/css/demo-resume.css">
+    <link rel="stylesheet" href="~/css/skin-resume-green.css">
+    <link rel="stylesheet" href="vendor/magnific-popup/magnific-popup.min.css">
+ *@
+    <script src="~/js/demo-resume.js"></script>
+
+
+    @*     <!-- Web Fonts  -->
+    <link id="googleFonts" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800&display=swap" rel="stylesheet" type="text/css">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="vendor/animate/animate.compat.css">
+    <link rel="stylesheet" href="vendor/simple-line-icons/css/simple-line-icons.min.css">
+    <link rel="stylesheet" href="vendor/owl.carousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="vendor/owl.carousel/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="vendor/magnific-popup/magnific-popup.min.css"> *@
+
+    @*     <!-- Theme CSS -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/theme-elements.css">
+    <link rel="stylesheet" href="css/theme-blog.css">
+    <link rel="stylesheet" href="css/theme-shop.css"> *@ 
+
+
+    <!-- Theme Custom CSS -->
+    @*<link rel="stylesheet" href="css/custom.css"> *@
+</HeadContent>
+
+<div class="body green-root">
+    <div role="main" class="main">
+        <div id="about-me">
+            <section class="section section-no-border bg-transparent custom-xs-bg-size-cover m-0">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-4 position-relative custom-sm-margin-bottom-1">
+                            <img src="https://numismatiststorage.blob.core.windows.net/general/1675634879009.jfif" class="img-fluid custom-border custom-image-position-2 custom-box-shadow-4" alt="Mark Hollingsworth Headshot" />
+                        </div>
+                        <div class="col-lg-6 col-xl-5">
+                            <h1 class="text-color-primary custom-font-size-1">Mark Hollingsworth</h1>
+                            <p class="text-color-dark font-weight-normal custom-font-size-3">Senior Software Developer at Brinks Home Security</p>
+                            <span class="custom-about-me-infos">
+                                <span class="custom-text-color-2 text-uppercase">Greater Hartford Area</span>
+                                <span class="custom-text-color-2 text-uppercase mb-3">Information Technology &amp; Services</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm col-md col-lg col-xl">
-                    <div class="list-group">
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <h6>
-                                <strong>
-                                    Proudly built using the following technology
-                                </strong>
-                            </h6>
+                <ul class="social-icons custom-social-icons">
+                    <li class="social-icons-facebook">
+                        <a href="https://www.facebook.com/mark.hollingsworth.fun/" class="no-footer-css" target="_blank" title="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                    </li>
+                    <li class="social-icons social-icons-linkedin">
+                        <a href="https://www.linkedin.com/in/markwarrenhollingsworth/" class="no-footer-css" target="_blank" title="LinkedIn">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                    </li>
+                    <li class="social-icons social-icons-github">
+                        <a href="https://github.com/markwhollingsworth/" class="no-footer-css" target="_blank" title="Github">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </li>
+                </ul>
+                <div class="container">
+                    <div class="row justify-content-end">
+                        <div class="col-lg-3 text-center p-0">
+                            <a data-hash href="#say-hello" class="text-decoration-none">
+                                <span class="custom-nav-button text-color-dark">
+                                    <i class="icon-earphones-alt icons text-color-primary"></i>
+                                    Contact Information
+                                </span>
+                            </a>
                         </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        Blazor
-                                    </strong>
-                                </h5>
-                                <small class="text-muted">
-                                    Server-Side
-                                </small>
-                            </div>
-                            <p class="mb-1">
-                                Originally built using Blazor WebAssembly, the website is now leveraging Blazor Server
+                        <div class="col-lg-2 text-center p-0">
+                            <a href="mailto:markhollingsworth85@gmail.com" class="text-decoration-none">
+                                <span class="custom-nav-button text-color-dark">
+                                    <i class="icon-envelope-open icons text-color-primary"></i>
+                                    Send Message
+                                </span>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 text-center p-0">
+                            @if (!string.IsNullOrEmpty(_resumeUrl))
+                            {
+                                <a @onclick="DownloadResume"
+                                   @onclick:preventDefault="true"
+                                   href="#"
+                                   class="text-decoration-none"
+                                   style="cursor: pointer;">
+                                    <span class="custom-nav-button text-color-dark">
+                                        @if (_isDownloading)
+                                        {
+                                            <i class="fas fa-spinner fa-spin icons text-color-primary"></i>
+                                            <span>Downloading...</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="icon-cloud-download icons text-color-primary"></i>
+                                            <span>Download Resume</span>
+                                        }
+                                    </span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-decoration-none opacity-50">
+                                    <span class="custom-nav-button text-color-dark">
+                                        <i class="icon-cloud-download icons text-color-primary"></i>
+                                        Download Resume (Unavailable)
+                                    </span>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section section-no-border bg-color-light m-0">
+                <div class="container">
+                    <div class="row">
+                        <div class="col">
+                            <h2 class="mb-3 text-primary">About Me</h2>
+                            <p>
+                                I am a seasoned <strong>Full Stack .NET Developer</strong> with more than a decade of hands‑on experience building modern, scalable, and user‑focused applications.
+                                Since beginning my professional journey in 2012, I’ve worked across the full development lifecycle—designing intuitive front‑end interfaces, architecting robust back‑end systems,
+                                and delivering solutions that balance performance, maintainability, and business value.
+                            </p> <p>
+                                I hold a <strong>Bachelor of Science in Applied Computing</strong> from
+                                <strong>Arizona State University</strong>, where I developed a strong foundation in software engineering, problem‑solving, and systems thinking. Born and raised in Arizona, I spent
+                                37 years in the Southwest before relocating to <strong>West Hartford, Connecticut</strong>, where I now live and continue to grow both personally and professionally.
                             </p>
-                            <small>
-                                <NavLink href="@Configuration.GetBlazorUrl()" target="_blank">
-                                    Learn more about Blazor
-                                </NavLink>
-                            </small>
-                        </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        C#
-                                    </strong>
-                                </h5>
-                                <small class="text-muted">
-                                    Version 11
-                                </small>
-                            </div>
-                            <p class="mb-1">
-                                The 3 layers of the website (UI, Shared, and API) utilize C#
+                            <p>
+                                My technical strengths include the .NET ecosystem, C#, ASP.NET Core, Blazor, SQL Server, RESTful APIs, and modern JavaScript frameworks. I’m passionate about clean architecture,
+                                thoughtful UI/UX, and building applications that feel as good to use as they do to maintain.
                             </p>
-                            <small>
-                                <NavLink href="@Configuration.GetCSharpUrl()" target="_blank">
-                                    Learn more about C#
-                                </NavLink>
-                            </small>
-                        </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        .NET Framework
-                                    </strong>
-                                </h5>
-                                <small class="text-muted">
-                                    Version 7
-                                </small>
-                            </div>
-                            <p class="mb-1">The 3 layers of the website (UI, Shared, and API) utilize .NET 7</p>
-                            <small>
-                                <NavLink href="@Configuration.GetDotNetUrl()" target="_blank">
-                                    Learn more about .NET 7
-                                </NavLink>
-                            </small>
-                        </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        Bootstrap
-                                    </strong>
-                                </h5>
-                                <small class="text-muted">
-                                    Version 5
-                                </small>
-                            </div>
-                            <p class="mb-1">
-                                The website applies Bootstrap for styling and layout
+                            <p class="mb-0">
+                                At 40, I bring a blend of experience, curiosity, and steady professionalism to every project. I enjoy collaborating with teams, mentoring developers, and continually
+                                exploring new technologies that push my craft forward.
                             </p>
-                            <small>
-                                <NavLink href="@Configuration.GetBootstrapUrl()" target="_blank">
-                                    Learn more about Bootstrap
-                                </NavLink>
-                            </small>
                         </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        Javascript
-                                    </strong>
-                                </h5>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section id="experience" class="section section-secondary section-no-border m-0">
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Experience</h2>
+                        <section class="timeline custom-timeline" id="timeline">
+                            <div class="timeline-body">
+                                <article class="timeline-box right custom-box-shadow-2">
+                                    <div class="row">
+                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                            <span class="from text-color-light text-uppercase">
+                                                From
+                                                <span class="font-weight-semibold">Jul 2023</span>
+                                            </span>
+                                            <span class="to text-color-light text-uppercase">
+                                                To
+                                                <span class="font-weight-semibold">Present</span>
+                                            </span>
+                                            <p class="text-color-light">@CalculateDuration(new DateTime(2023, 7, 1))</p>
+                                            <span class="company text-color-light font-weight-semibold">
+                                                <a href="https://www.brinkshome.com/" target="_blank" class="text-color-light">Brinks Home Security</a>
+                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Dallas, TX</span>
+                                            </span>
+                                        </div>
+                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
+                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="timeline-box right custom-box-shadow-2">
+                                    <div class="row">
+                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                            <span class="from text-color-light text-uppercase">
+                                                From
+                                                <span class="font-weight-semibold">Mar 2022</span>
+                                            </span>
+                                            <span class="to text-color-light text-uppercase">
+                                                To
+                                                <span class="font-weight-semibold">Jul 2023</span>
+                                            </span>
+                                            <p class="text-color-light">@CalculateDuration(new DateTime(2022, 3, 1), new DateTime(2023, 7, 1))</p>
+                                            <span class="company text-color-light font-weight-semibold">
+                                                <a href="https://www.srpnet.com/" target="_blank" class="text-color-light">SRP</a>
+                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Tempe, AZ</span>
+                                            </span>
+                                        </div>
+                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
+                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="timeline-box right custom-box-shadow-2">
+                                    <div class="row">
+                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                            <span class="from text-color-light text-uppercase">
+                                                From
+                                                <span class="font-weight-semibold">Sep 2018</span>
+                                            </span>
+                                            <span class="to text-color-light text-uppercase">
+                                                To
+                                                <span class="font-weight-semibold">Jan 2022</span>
+                                            </span>
+                                            <p class="text-color-light">@CalculateDuration(new DateTime(2018, 9, 1), new DateTime(2022, 1, 1))</p>
+                                            <span class="company text-color-light font-weight-semibold">
+                                                <a href="https://hypur.com/" target="_blank" class="text-color-light">Hypur</a>
+                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Scottsdale, AZ</span>
+                                            </span>
+                                        </div>
+                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
+                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="timeline-box right custom-box-shadow-2">
+                                    <div class="row">
+                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                            <span class="from text-color-light text-uppercase">
+                                                From
+                                                <span class="font-weight-semibold">Mar 2017</span>
+                                            </span>
+                                            <span class="to text-color-light text-uppercase">
+                                                To
+                                                <span class="font-weight-semibold">Sep 2018</span>
+                                            </span>
+                                            <p class="text-color-light">@CalculateDuration(new DateTime(2017, 3, 1), new DateTime(2018, 9, 1))</p>
+                                            <span class="company text-color-light font-weight-semibold">
+                                                Genius Avenue
+                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Scottsdale, AZ</span>
+                                            </span>
+                                        </div>
+                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
+                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="timeline-box right custom-box-shadow-2">
+                                    <div class="row">
+                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                            <span class="from text-color-light text-uppercase">
+                                                From
+                                                <span class="font-weight-semibold">May 2012</span>
+                                            </span>
+                                            <span class="to text-color-light text-uppercase">
+                                                To
+                                                <span class="font-weight-semibold">Mar 2017</span>
+                                            </span>
+                                            <p class="text-color-light">@CalculateDuration(new DateTime(2012, 5, 1), new DateTime(2017, 3, 1))</p>
+                                            <span class="company text-color-light font-weight-semibold">
+                                                <a href="https://www.uhaul.com/" target="_blank" class="text-color-light">U-Haul</a>
+                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Phoenix, AZ</span>
+                                            </span>
+                                        </div>
+                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                            <h4 class="text-color-dark font-weight-semibold">Software Developer</h4>
+                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
+                                        </div>
+                                    </div>
+                                </article>
+                                <div class="timeline-bar"></div>
                             </div>
-                            <p class="mb-1">
-                                Javascript is used primarily for interacting with 3rd party libraries such as jQuery and
-                                Zoomify (highway maps)
-                            </p>
-                            <small>
-                                <NavLink href="@Configuration.GetJavascriptUrl()" target="_blank">
-                                    Learn more about Javascript
-                                </NavLink>
-                            </small>
-                        </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        Microsoft Azure
-                                    </strong>
-                                </h5>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="education" class="section section-no-border bg-color-light m-0">
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <h2 class="text-color-quaternary text-uppercase font-weight-extra-bold m-0">Education</h2>
+                        <div class="row">
+                            <div class="col-lg-6 col-sm-6">
+                                <div class="custom-box-details-2 bg-color-light custom-box-shadow-3">
+                                    <i class="icon-graduation icons text-color-primary"></i>
+                                    <h4 class="font-weight-semibold text-color-dark m-0">
+                                        <a href="https://www.asu.edu/" target="_blank">
+                                            Arizona State University
+                                        </a>
+                                    </h4>
+                                    <p class="custom-text-color-2 mb-1">BS Applied Computing</p>
+                                    <strong class="text-color-primary">2006-2012</strong>
+                                </div>
                             </div>
-                            <p class="mb-1">
-                                The website uses several Azure services, which includes: App Services, Blob Storage, Active Directory,
-                                SQL, and API Management Service
-                            </p>
-                            <small class="text-muted">
-                                <NavLink href="@Configuration.GetAzureUrl()" target="_blank">
-                                    Learn more about Azure
-                                </NavLink>
-                            </small>
-                        </div>
-                        <div class="list-group-item list-group-item-action flex-column align-items-start">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h5 class="mb-1">
-                                    <strong>
-                                        Github
-                                    </strong>
-                                </h5>
-                                <small class="text-muted">
-                                    Git
-                                </small>
+                            <div class="col-lg-6 col-sm-6 pb-4">
+                                <div class="custom-box-details-2 bg-color-light custom-box-shadow-3">
+                                    <i class="icon-graduation icons text-color-primary"></i>
+                                    <h4 class="font-weight-semibold text-color-dark m-0">
+                                        <a href="https://mrhs.dvusd.org/" target="_blank">
+                                            Mountain Ridge High School
+                                        </a>
+                                    </h4>
+                                    <p class="custom-text-color-2 mb-1">High School Diploma</p>
+                                    <strong class="text-color-primary">2000-2004</strong>
+                                </div>
                             </div>
-                            <p class="mb-1">
-                                Source code maintained using Git and can be found on Github
-                            </p>
-                            <small class="text-muted">
-                                <NavLink href="@Configuration.GetGithubUrl()" target="_blank">
-                                    View code for website on Github
-                                </NavLink>
-                            </small>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <section id="skills" class="section section-no-border bg-color-light m-0">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6 col-lg-8 mb-4 mb-md-0">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Skills & Language</h2>
+                                <div class="progress-bars custom-progress-bars">
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Start Up</span>
+                                    </div>
+
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="60%"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Innovation</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="80%" data-appear-animation-delay="300"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Products</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="70%" data-appear-animation-delay="600"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>CSS</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="90%" data-appear-animation-delay="900"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="progress-bars custom-progress-bars custom-md-margin-top-1">
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Javascript</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="60%"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Business</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="80%" data-appear-animation-delay="300"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>E-commerce</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="70%" data-appear-animation-delay="600"></div>
+                                    </div>
+                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
+                                        <span>Creative</span>
+                                    </div>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar" data-appear-progress-animation="90%" data-appear-animation-delay="900"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
-

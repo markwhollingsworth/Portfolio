@@ -1,17 +1,17 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Components;
 using OpenXmlPowerTools;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Handlers.Commands;
 using Portfolio.Shared.Handlers.Queries;
 using Portfolio.Shared.Interfaces;
+using Portfolio.Shared.Interfaces.Collectibles;
 using Portfolio.Shared.Models;
+using Portfolio.Shared.Models.Collectibles;
 using Portfolio.Shared.Requests.Collectibles;
 using Portfolio.Shared.Requests.Commands;
 using Portfolio.Shared.Requests.Queries;
 using System.Xml.Linq;
-using static Portfolio.Shared.Requests.Queries.GetInventoryQuery;
 
 namespace Portfolio.UI.Services
 {
@@ -21,20 +21,20 @@ namespace Portfolio.UI.Services
         private readonly IConfiguration _configuration;
         private readonly ICollectibleDataAccess _collectibleDataAccess;
         private readonly IDenominationDataAccess _denominationDataAccess;
-        private readonly IInventoryDataAccess _inventoryDataAccess;
         private readonly IMapDataAccess _mapDataAccess;
         private readonly IMintDataAccess _mintDataAccess;
+        private readonly IGradingCompanyDataAccess _gradingCompanyDataAccess;
 
         public PortfolioService(HttpClient httpClient, IConfiguration configuration, ICollectibleDataAccess collectibleDataAccess,
-            IDenominationDataAccess denominationDataAccess, IInventoryDataAccess inventoryDataAccess, IMapDataAccess mapDataAccess, IMintDataAccess mintDataAccess)
+            IDenominationDataAccess denominationDataAccess, IMapDataAccess mapDataAccess, IMintDataAccess mintDataAccess, IGradingCompanyDataAccess gradingCompanyDataAccess)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _collectibleDataAccess = collectibleDataAccess;
             _denominationDataAccess = denominationDataAccess;
-            _inventoryDataAccess = inventoryDataAccess;
             _mapDataAccess = mapDataAccess;
             _mintDataAccess = mintDataAccess;
+            _gradingCompanyDataAccess = gradingCompanyDataAccess;
         }
 
         public async Task<int> AddCollectibleAsync(AddCollectibleRequest request)
@@ -72,12 +72,44 @@ namespace Portfolio.UI.Services
             return html != null ? (MarkupString)html.ToString() : (MarkupString)"Failed to load resume.  Please try again later.";
         }
 
+        public async Task<IEnumerable<CollectibleModel>?> GetAllCollectiblesAsync()
+        {
+            var handler = new GetAllCollectiblesHandler(_collectibleDataAccess);
+            var request = new GetAllCollectiblesQuery();
+            var collectibles = await handler.Handle(request, new CancellationToken());
+            return collectibles;
+        }
+
         public async Task<CollectibleModel?> GetCollectibleByIdAsync(int id, CollectibleType collectibleType)
         {
             var handler = new GetCollectibleByIdHandler(_collectibleDataAccess);
             var request = new GetCollectibleByIdQuery(id, collectibleType);
             var collectible = await handler.Handle(request, new CancellationToken());
             return collectible;
+        }
+
+        public async Task<PaginatedResult<CollectibleModel>?> GetCollectiblesAsync(SearchCriteria searchCriteria)
+        {
+            var handler = new GetCollectibleHandler(_collectibleDataAccess);
+            var request = new GetCollectibleQuery(searchCriteria);
+            var collectibles = await handler.Handle(request, new CancellationToken());
+            return collectibles;
+        }
+
+        public async Task<IEnumerable<CollectibleModel>?> GetCollectiblesAsync()
+        {
+            var handler = new GetAllCollectiblesHandler(_collectibleDataAccess);
+            var request = new GetAllCollectiblesQuery();
+            var collectibles = await handler.Handle(request, new CancellationToken());
+            return collectibles;
+        }
+
+        public async Task<DenominationModel?> GetDenominationByIdAsync(int id)
+        {
+            var handler = new GetDenominationByIdHandler(_denominationDataAccess);
+            var request = new GetDenominationByIdQuery(id);
+            var denomination = await handler.Handle(request, new CancellationToken());
+            return denomination;
         }
 
         public async Task<IEnumerable<DenominationModel>?> GetDenominationsAsync()
@@ -107,17 +139,15 @@ namespace Portfolio.UI.Services
             return filteredMaps;
         }
 
-        //public async Task<PaginatedResult<InventoryModel>?> GetInventoryAsync(int pageNumber = 1, int pageSize = 10)
-        public async Task<PaginatedResult<InventoryModel>?> GetInventoryAsync(SearchCriteria searchCriteria)
+        public async Task<GradingCompanyModel?> GetGradingCompanyByIdAsync(int id)
         {
-            var handler = new GetInventoryHandler(_inventoryDataAccess);
-            //var request = new GetInventoryQuery(pageNumber, pageSize);
-            var request = new GetInventoryQuery(searchCriteria);
-            var inventory = await handler.Handle(request, new CancellationToken());
-            return inventory;
+            var handler = new GetGradingCompanyByIdHandler(_gradingCompanyDataAccess);
+            var request = new GetGradingCompanyByIdQuery(id);
+            var gradingCompany = await handler.Handle(request, new CancellationToken());
+            return gradingCompany;
         }
 
-        public async Task<MapModel?> GetMapByIdAsync(Guid id)
+        public async Task<MapModel?> GetMapByIdAsync(int id)
         {
             var handler = new GetMapByIdHandler(_mapDataAccess);
             var map = await handler.Handle(new GetMapByIdQuery(id), new CancellationToken());
@@ -129,6 +159,13 @@ namespace Portfolio.UI.Services
             var handler = new GetMapsHandler(_mapDataAccess);
             var maps = await handler.Handle(new GetMapsQuery(), new CancellationToken());
             return maps;
+        }
+
+        public async Task<MintModel?> GetMintByIdAsync(int id)
+        {
+            var handler = new GetMintByIdHandler(_mintDataAccess);
+            var mint = await handler.Handle(new GetMintByIdQuery(id), new CancellationToken());
+            return mint;
         }
 
         public async Task<IEnumerable<MintModel>?> GetMintsAsync()

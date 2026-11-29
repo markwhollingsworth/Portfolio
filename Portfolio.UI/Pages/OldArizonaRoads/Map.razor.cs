@@ -3,10 +3,10 @@ using Portfolio.Shared.Models;
 
 namespace Portfolio.UI.Pages
 {
-    public partial class Map
+    public partial class Map : ComponentBase
     {
         [Parameter]
-        public Guid Id { get; set; }
+        public int Id { get; set; }
 
         private MapModel? MapDetail { get; set; }
 

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using Portfolio.Common.Models.Collectibles;
+using Portfolio.Shared.Models;
 using System.Text.Json;
 
 namespace Portfolio.UI.Pages.Collectibles

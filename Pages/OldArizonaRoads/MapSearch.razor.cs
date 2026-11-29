@@ -1,5 +1,5 @@
 ﻿using Newtonsoft.Json;
-using Portfolio.Common.Models.OldArizonaRoads;
+using Portfolio.Shared.Models;
 
 namespace Portfolio.UI.Pages.OldArizonaRoads
 {
@@ -12,7 +12,7 @@ namespace Portfolio.UI.Pages.OldArizonaRoads
         public List<MapModel> Maps { get; set; } = new List<MapModel>();
 
         public List<MapModel> FilteredMaps => Maps.Where(
-            x => x.Description.Contains(SearchText, StringComparison.OrdinalIgnoreCase)).ToList();
+            x => x.Description?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true).ToList();
 
         #endregion Properties
 

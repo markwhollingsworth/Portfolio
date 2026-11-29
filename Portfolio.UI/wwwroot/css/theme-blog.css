@@ -6,7 +6,6 @@ Theme Version:	13.0.0
 /* Posts */
 .blog-posts:not(.blog-posts-no-margins) article {
 	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-	margin-bottom: 50px;
 	padding-bottom: 20px;
 }
 

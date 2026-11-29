@@ -40,7 +40,7 @@ namespace Portfolio.Shared.DataAccess
             return maps;
         }
 
-        public async Task<MapModel?> GetMapByIdAsync(Guid id)
+        public async Task<MapModel?> GetMapByIdAsync(int id)
         {
             MapModel? map = null;
 

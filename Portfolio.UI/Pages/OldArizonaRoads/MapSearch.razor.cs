@@ -1,20 +1,138 @@
 ﻿using Portfolio.Shared.Models;
+using Microsoft.AspNetCore.Components;
 
 namespace Portfolio.UI.Pages
 {
-    public partial class MapSearch
+    public partial class MapSearch : ComponentBase
     {
-        private string? SearchText { get; set; }
+        private const int _pageSize = 8;
 
-        private List<MapModel>? Maps { get; set; }
+        private string? _searchInput;
+        private string? _searchText { get; set; }
+        private List<MapModel>? _maps { get; set; }
+        private List<MapModel>? _filteredMaps;
+        private int CurrentPage { get; set; } = 1;
 
-        private List<MapModel>? FilteredMaps => PortfolioService.GetFilteredMaps(Maps, SearchText)?.ToList();
+        private List<MapModel>? _paginatedMaps
+        {
+            get
+            {
+                if (_filteredMaps == null || !_filteredMaps.Any())
+                    return null;
 
-        private static string GetMapLink(Guid id) => $"/map/{id}";
+                return _filteredMaps
+                    .Skip((CurrentPage - 1) * _pageSize)
+                    .Take(_pageSize)
+                    .ToList();
+            }
+        }
+
+        private int _totalResults => _filteredMaps?.Count ?? 0;
+        private int _totalPages => _filteredMaps == null ? 0 : (int)Math.Ceiling(_filteredMaps.Count / (double)_pageSize);
+
+        private List<int> PageNumbers
+        {
+            get
+            {
+                var pages = new List<int>();
+                var start = GetStartPage();
+                var end = GetEndPage();
+
+                for (int i = start; i <= end; i++)
+                {
+                    pages.Add(i);
+                }
+
+                return pages;
+            }
+        }
 
         protected override async Task OnInitializedAsync()
         {
-            Maps = (await PortfolioService.GetMapsAsync())?.ToList();
+            _maps = (await PortfolioService.GetMapsAsync())?.ToList();
+        }
+
+        private void HandleSearchClick()
+        {
+            _searchText = _searchInput;
+            CurrentPage = 1;
+            PerformSearch();
+        }
+
+        private void QuickSearch(string decade)
+        {
+            var searchValue = decade switch
+            {
+                "1930s" => "193",
+                "1940s" => "194",
+                "1950s" => "195",
+                "1960s" => "196",
+                "1970s" => "197",
+                "1980s" => "198",
+                "1990s" => "199",
+                _ => decade
+            };
+
+            _searchInput = searchValue;
+            _searchText = searchValue;
+            CurrentPage = 1;
+            PerformSearch();
+        }
+
+        // Individual QuickSearch methods to avoid lambda expressions
+        private void QuickSearch1930s() => QuickSearch("1930s");
+        private void QuickSearch1940s() => QuickSearch("1940s");
+        private void QuickSearch1950s() => QuickSearch("1950s");
+        private void QuickSearch1960s() => QuickSearch("1960s");
+        private void QuickSearch1970s() => QuickSearch("1970s");
+        private void QuickSearch1980s() => QuickSearch("1980s");
+        private void QuickSearch1990s() => QuickSearch("1990s");
+
+        private void PerformSearch()
+        {
+            if (_maps == null || string.IsNullOrWhiteSpace(_searchText))
+            {
+                _filteredMaps = null;
+                return;
+            }
+
+            _filteredMaps = PortfolioService.GetFilteredMaps(_maps, _searchText)?.ToList();
+        }
+
+        private void ChangePage(int page)
+        {
+            if (page < 1 || page > _totalPages)
+                return;
+
+            CurrentPage = page;
+        }
+
+        private void PreviousPage()
+        {
+            ChangePage(CurrentPage - 1);
+        }
+
+        private void NextPage()
+        {
+            ChangePage(CurrentPage + 1);
+        }
+
+        private int GetStartPage()
+        {
+            if (_totalPages <= 5)
+                return 1;
+
+            var start = CurrentPage - 2;
+            return Math.Max(1, start);
+        }
+
+        private int GetEndPage()
+        {
+            if (_totalPages <= 5)
+                return _totalPages;
+
+            var end = CurrentPage + 2;
+            return Math.Min(_totalPages, end);
         }
     }
 }

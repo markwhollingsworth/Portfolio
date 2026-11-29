@@ -1,9 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Web.Resource;
+using Portfolio.Shared.Enums;
 using Portfolio.Shared.Repository;
-using Portfolio.Shared.Requests.Collectibles.Coin;
-using Portfolio.Shared.Requests.Commands;
 using Portfolio.Shared.Requests.Queries;
 using System.ComponentModel.DataAnnotations;
 
@@ -37,9 +36,9 @@ namespace Portfolio.API.Controllers
         /// <param name="id">The id of the coin.</param>
         /// <returns>Returns the details of a coin, if found.</returns>
         [HttpGet, Route(Strings.IdOfTypeLong)]
-        public async Task<IActionResult> GetByIdAsync([Range(1, long.MaxValue)] long id)
+        public async Task<IActionResult> GetByIdAsync([Range(1, int.MaxValue)] int id)
         {
-            return Ok(await _mediator.Send(new GetCoinByIdQuery(id)));
+            return Ok(await _mediator.Send(new GetCollectibleByIdQuery(id, CollectibleType.Coin)));
         }
 
         /// <summary>
@@ -48,9 +47,9 @@ namespace Portfolio.API.Controllers
         /// <param name="request">The request containing details about the new coin.</param>
         /// <returns>Returns an integer value indicating the number of rows affected."/></returns>
         [HttpPost, Route(Strings.AddLowercase)]
-        public async Task<IActionResult> AddCoinAsync([Required(ErrorMessage = Strings.RequestRequiredMessage)] AddCoinRequest request)
+        public IActionResult AddCoinAsync()
         {
-            return Ok(await _mediator.Send(new AddCoinCommand(request)));
+            return StatusCode(StatusCodes.Status501NotImplemented, "Coin creation is not supported by the Shared data layer.");
         }
 
         /// <summary>
@@ -59,9 +58,9 @@ namespace Portfolio.API.Controllers
         /// <param name="request">The request containing details about the coin to update.</param>
         /// <returns>Returns an integer value indicating the number of rows affected.</returns>
         [HttpPut, Route(Strings.UpdateLowercase)]
-        public async Task<IActionResult> UpdateCoin([Required(ErrorMessage = Strings.RequestRequiredMessage)] UpdateCoinRequest request)
+        public IActionResult UpdateCoin()
         {
-            return Ok(await _mediator.Send(new UpdateCoinCommand(request)));
+            return StatusCode(StatusCodes.Status501NotImplemented, "Coin updates are not supported by the Shared data layer.");
         }
     }
 }
