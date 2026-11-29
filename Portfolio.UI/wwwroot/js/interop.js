@@ -69,54 +69,6 @@ interop.initializeAboutPagePlugins = function() {
             //console.log('Star rating plugin not available');
         }
 
-        // ✅ Initialize Star Rating Plugin
-        if (typeof $.fn.rating !== 'undefined') {
-            $('[data-plugin-star-rating]').each(function() {
-                var $this = $(this);
-                var pluginOptions = $this.data('plugin-options');
-                
-                try {
-                    var opts = pluginOptions ? theme.fn.getOptions(pluginOptions) : {};
-                    $this.rating(opts);
-                    //console.log('Star rating initialized');
-                } catch (e) {
-                    //console.log('Star rating initialization skipped:', e.message);
-                }
-            });
-        } else if (typeof theme.PluginStarRating !== 'undefined') {
-            // Fallback to Porto's star rating plugin
-            $('[data-plugin-star-rating]').each(function() {
-                var $this = $(this);
-                theme.PluginStarRating.initialize($this);
-            });
-        } else {
-            //console.log('Star rating plugin not available');
-        }
-
-        // ✅ Initialize Star Rating Plugin
-        if (typeof $.fn.rating !== 'undefined') {
-            $('[data-plugin-star-rating]').each(function() {
-                var $this = $(this);
-                var pluginOptions = $this.data('plugin-options');
-                
-                try {
-                    var opts = pluginOptions ? theme.fn.getOptions(pluginOptions) : {};
-                    $this.rating(opts);
-                    //console.log('Star rating initialized');
-                } catch (e) {
-                    //console.log('Star rating initialization skipped:', e.message);
-                }
-            });
-        } else if (typeof theme.PluginStarRating !== 'undefined') {
-            // Fallback to Porto's star rating plugin
-            $('[data-plugin-star-rating]').each(function() {
-                var $this = $(this);
-                theme.PluginStarRating.initialize($this);
-            });
-        } else {
-            //console.log('Star rating plugin not available');
-        }
-
             // Initialize Scroll Spy
         if (typeof theme.PluginScrollSpy !== 'undefined') {
             $('[data-plugin-scroll-spy]').each(function() {
@@ -342,10 +294,6 @@ interop.loadZoomify = function (mapUrl) {
 
 interop.loadCarousel = function() {
     $('.carousel').carousel();
-}
-
-interop.isNumber = function (event) {
-    return (event.charCode != 8 && event.charCode == 0 || (event.charCode >= 48 && event.charCode <= 57))
 }
 
 interop.initDatepicker = function(format, minimumDate, maximumDate) {

@@ -21,9 +21,8 @@ namespace Portfolio.UI.Pages
                 {
                     ResumeHtml = await PortfolioService.ConvertDocumentToHtmlAsync("ResumeUrl");
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    //Console.WriteLine($"Error loading resume: {ex.Message}");
                     ResumeHtml = new MarkupString("<p class='alert alert-danger'>Failed to load resume. Please try again later.</p>");
                 }
                 finally

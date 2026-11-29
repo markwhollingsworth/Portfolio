@@ -41,14 +41,7 @@ namespace Portfolio.UI.Pages.Collectibles
         {
             if (_collectibles?.Count > 0)
             {
-                try
-                {
-                    await JSRuntime.InvokeVoidAsync("initializeAllPlugins");
-                }
-                catch (Exception ex)
-                {
-                    //Console.WriteLine($"Plugin initialization failed: {ex.Message}");
-                }
+                await JSRuntime.InvokeVoidAsync("initializeAllPlugins");
             }
         }
 
@@ -80,11 +73,10 @@ namespace Portfolio.UI.Pages.Collectibles
                     _allCollectibles = new List<CollectibleModel>();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 _collectibles = new List<CollectibleModel>();
                 _allCollectibles = new List<CollectibleModel>();
-                //Console.WriteLine($"Error loading inventory: {ex}");
             }
         }
 
