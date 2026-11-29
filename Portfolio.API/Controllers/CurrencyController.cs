@@ -1,11 +1,7 @@
-﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Web.Resource;
-using Portfolio.Shared.Requests.Queries;
+using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Repository;
-using Portfolio.Shared.Requests;
-using System.ComponentModel.DataAnnotations;
-using Portfolio.Shared.Requests.Commands;
 
 namespace Portfolio.API.Controllers
 {
@@ -20,15 +16,15 @@ namespace Portfolio.API.Controllers
         /// <summary>
         /// Field for storing the injected mediator dependency.
         /// </summary>
-        private readonly ISender _mediator;
+        private readonly ICurrencyDataAccess _currencyDataAccess;
 
         /// <summary>
         /// Constructor used to inject our mediator dependency.
         /// </summary>
-        /// <param name="mediator">The required mediator dependency used for the mediator behavioral design pattern.</param>
-        public CurrencyController(ISender mediator)
+        /// <param name="currencyDataAccess">Data access provided by the Shared project.</param>
+        public CurrencyController(ICurrencyDataAccess currencyDataAccess)
         {
-            _mediator = mediator;
+            _currencyDataAccess = currencyDataAccess;
         }
 
         /// <summary>
@@ -38,7 +34,7 @@ namespace Portfolio.API.Controllers
         [HttpGet, Route(Strings.EmptyString)]
         public async Task<IActionResult> GetCurrencyAsync()
         {
-            return Ok(await _mediator.Send(new GetCurrencyQuery()));
+            return Ok(await _currencyDataAccess.GetAllCurrencyAsync());
         }
 
         /// <summary>
@@ -47,9 +43,9 @@ namespace Portfolio.API.Controllers
         /// <param name="id">The Id of the currency.</param>
         /// <returns>Returns the details about the currency.</returns>
         [HttpGet, Route(Strings.IdOfTypeLong)]
-        public async Task<IActionResult> GetCurrencyByIdAsync([Range(1, long.MaxValue)] long id)
+        public async Task<IActionResult> GetCurrencyByIdAsync(long id)
         {
-            return Ok(await _mediator.Send(new GetCurrencyByIdQuery(id)));
+            return Ok(await _currencyDataAccess.GetCurrencyByIdAsync(id));
         }
 
         /// <summary>
@@ -58,9 +54,9 @@ namespace Portfolio.API.Controllers
         /// <param name="request">The request object containing details about the currency to edit.</param>
         /// <returns>Returns the number of rows affected.</returns>
         [HttpPost, Route(Strings.AddLowercase)]
-        public async Task<IActionResult> AddCurrencyAsync([Required(ErrorMessage = Strings.RequestRequiredMessage)] AddCurrencyRequest request)
+        public IActionResult AddCurrencyAsync()
         {
-            return Ok(await _mediator.Send(new AddCurrencyCommand(request)));
+            return StatusCode(StatusCodes.Status501NotImplemented, "Currency creation is not supported by the Shared data layer.");
         }
 
         /// <summary>
@@ -69,9 +65,9 @@ namespace Portfolio.API.Controllers
         /// <param name="request">The request containing details about the changes to the curency.</param>
         /// <returns>Returns the number of rows affected.</returns>
         [HttpPut, Route(Strings.UpdateLowercase)]
-        public async Task<IActionResult> UpdateCurrencyAsync([Required(ErrorMessage = Strings.RequestRequiredMessage)] UpdateCurrencyRequest request)
+        public IActionResult UpdateCurrencyAsync()
         {
-            return Ok(await _mediator.Send(new UpdateCurrencyCommand(request)));
+            return StatusCode(StatusCodes.Status501NotImplemented, "Currency updates are not supported by the Shared data layer.");
         }
     }
 }

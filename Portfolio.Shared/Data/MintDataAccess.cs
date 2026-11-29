@@ -33,5 +33,23 @@ namespace Portfolio.Shared.DataAccess
 
             return mints;
         }
+
+        public async Task<MintModel?> GetMintByIdAsync(int id)
+        {
+            MintModel? mint = null;
+
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var parameters = new { Id = id };
+                mint = await connection.QueryFirstOrDefaultAsync<MintModel>("dbo.GetMintById", parameters, null, _configuration.CommandTimeout, _configuration.CommandType);
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex.Message);
+            }
+
+            return mint;
+        }
     }
 }

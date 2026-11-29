@@ -33,5 +33,23 @@ namespace Portfolio.Shared.DataAccess
 
             return denominations;
         }
+
+        public async Task<DenominationModel?> GetDenominationByIdAsync(int id)
+        {
+            DenominationModel? denomination = null;
+
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var parameters = new { Id = id };
+                denomination = await connection.QueryFirstOrDefaultAsync<DenominationModel>("dbo.GetDenominationById", parameters, null, _configuration.CommandTimeout, _configuration.CommandType);
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.Log(LogLevel.Error, ex.Message);
+            }
+
+            return denomination;
+        }
     }
 }

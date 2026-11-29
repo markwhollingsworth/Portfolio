@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using Portfolio.Shared.Configuration;
 using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Models;
-using Portfolio.Shared.Requests;
 
 namespace Portfolio.Shared.DataAccess
 {

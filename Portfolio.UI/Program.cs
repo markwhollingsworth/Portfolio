@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.Connections;
 using Portfolio.Shared.DataAccess;
 using Portfolio.Shared.Interfaces;
+using Portfolio.Shared.Interfaces.Collectibles;
 using Portfolio.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,11 +24,11 @@ builder.Services.AddServerSideBlazor().AddHubOptions(options =>
 
 });
 
-builder.Services.AddSingleton<IInventoryDataAccess, InventoryDataAccess>();
 builder.Services.AddSingleton<IMapDataAccess, MapDataAccess>();
 builder.Services.AddSingleton<IMintDataAccess, MintDataAccess>();
 builder.Services.AddSingleton<IDenominationDataAccess, DenominationDataAccess>();
 builder.Services.AddSingleton<ICollectibleDataAccess, CollectibleDataAccess>();
+builder.Services.AddSingleton<IGradingCompanyDataAccess, GradingCompanyDataAccess>();
 builder.Services.AddSingleton<IPortfolioService, PortfolioService>();
 builder.Services.AddSingleton<HttpClient>();
 

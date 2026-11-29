@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Models;
+using Portfolio.Shared.Models.Collectibles;
 using Portfolio.UI.Services;
 
 namespace Portfolio.UI.Pages
@@ -22,6 +23,9 @@ namespace Portfolio.UI.Pages
         public IJSRuntime JSRuntime { get; set; } = default!;
 
         public CollectibleModel? Collectible { get; set; }
+        public MintModel? Mint { get; set; }
+        public DenominationModel? Denomination { get; set; }
+        public GradingCompanyModel? GradingCompany { get; set; }
 
         protected override async Task OnInitializedAsync()
         {
@@ -77,6 +81,10 @@ namespace Portfolio.UI.Pages
 
                 if (result != null)
                 {
+                    GradingCompany = result.GradingCompanyId.HasValue ? await PortfolioService.GetGradingCompanyByIdAsync(result.GradingCompanyId.Value) : null;
+                    Mint = result.MintId.HasValue ? await PortfolioService.GetMintByIdAsync(result.MintId.Value) : null;
+                    Denomination = result.DenominationId.HasValue ? await PortfolioService.GetDenominationByIdAsync(result.DenominationId.Value) : null;
+
                     Collectible = result;
                 }
                 else

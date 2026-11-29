@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Portfolio.Shared", "Portfol
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Portfolio.UI", "Portfolio.UI\Portfolio.UI.csproj", "{DCB6F959-C204-47FC-89AF-F5B5ECAFF3DB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portfolio.API", "..\Portfolio.API\Portfolio.API.csproj", "{0D590482-2F86-CD1B-573F-E385F0A49301}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portfolio.API", "Portfolio.API\Portfolio.API.csproj", "{0D590482-2F86-CD1B-573F-E385F0A49301}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

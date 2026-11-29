@@ -18,7 +18,7 @@ namespace Portfolio.API.Controllers
         /// <summary>
         /// Field for storing the injected mediator dependency.
         /// </summary>
-        private ISender _mediator;
+        private readonly ISender _mediator;
 
         /// <summary>
         /// Constructor used to inject our mediator dependency.
@@ -45,7 +45,7 @@ namespace Portfolio.API.Controllers
         /// <param name="id">The id of the map.</param>
         /// <returns>If a map is found for the corresponding Id, returns a map; else, returns null.</returns>
         [HttpGet, Route(Strings.IdOfTypeLong)]
-        public async Task<IActionResult> GetMapByIdAsync([Range(1, long.MaxValue)] long id)
+        public async Task<IActionResult> GetMapByIdAsync([Range(1, int.MaxValue)] int id)
         {
             return Ok(await _mediator.Send(new GetMapByIdQuery(id)));
         }

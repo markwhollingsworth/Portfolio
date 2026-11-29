@@ -5,9 +5,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Portfolio.Shared.Requests.Queries
 {
-    public class GetInventoryQuery : IRequest<PaginatedResult<InventoryModel>>
+    public class GetCollectibleQuery : IRequest<PaginatedResult<CollectibleModel>>
     {
-        public GetInventoryQuery(SearchCriteria searchCriteria)
+        public GetCollectibleQuery(SearchCriteria searchCriteria)
         {
             PageNumber = searchCriteria?.PageNumber ?? 1;
             PageSize = searchCriteria?.PageSize ?? 9;

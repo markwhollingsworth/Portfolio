@@ -4,9 +4,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Portfolio.Shared.Configuration;
 using Portfolio.Shared.Enums;
+using Portfolio.Shared.Helpers;
 using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Models;
 using Portfolio.Shared.Requests.Collectibles;
+using Portfolio.Shared.Requests.Queries;
 
 namespace Portfolio.Shared.DataAccess
 {
@@ -53,6 +55,74 @@ namespace Portfolio.Shared.DataAccess
             }
 
             return collectible;
+        }
+
+        public async Task<IEnumerable<CollectibleModel>> GetAllCollectiblesAsync()
+        {
+            _configuration.Logger.LogInformation($"Calling method {nameof(GetAllCollectiblesAsync)}");
+            IEnumerable<CollectibleModel> collectibles = Enumerable.Empty<CollectibleModel>();
+
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+
+                collectibles = await connection.QueryAsync<CollectibleModel>(
+                    "dbo.GetAllCollectibles",
+                    null,
+                    null,
+                    _configuration.CommandTimeout,
+                    _configuration.CommandType
+                );
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error retrieving all collectibles");
+            }
+
+            return collectibles;
+        }
+
+        public async Task<PaginatedResult<CollectibleModel>> GetCollectiblesAsync(GetCollectibleQuery query)
+        {
+            PaginatedResult<CollectibleModel> result = new();
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+
+                // Sanitize and validate search term
+                var sanitizedSearchTerm = StringHelpers.SanitizeSearchTerm(query?.SearchTerm ?? string.Empty);
+
+                var parameters = new
+                {
+                    PageNumber = query?.PageNumber ?? 1,
+                    PageSize = query?.PageSize ?? 9,
+                    Denomination = (int)(query?.Denomination ?? Enums.CoinDenomination.All),
+                    SearchTerm = sanitizedSearchTerm
+                };
+
+                using var multi = await connection.QueryMultipleAsync(
+                    "dbo.GetInventory",
+                    parameters,
+                    commandTimeout: _configuration.CommandTimeout,
+                    commandType: _configuration.CommandType);
+
+                var totalRecords = await multi.ReadSingleAsync<int>();
+                var items = await multi.ReadAsync<CollectibleModel>();
+
+                result = new PaginatedResult<CollectibleModel>
+                {
+                    Data = items,
+                    PageNumber = query?.PageNumber ?? 1,
+                    PageSize = query?.PageSize ?? 9,
+                    TotalRecords = totalRecords
+                };
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error retrieving paginated inventory");
+            }
+
+            return result;
         }
 
         /// <summary>

@@ -1,26 +1,7 @@
 ﻿@page "/map/{Id:int}"
 @inject IPortfolioService PortfolioService
 @namespace Portfolio.UI.Pages
-
-<div class="container my-3 fs-5">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <NavLink href="/">
-                    Home
-                </NavLink>
-            </li>
-            <li class="breadcrumb-item">
-                <NavLink href="/map/search">
-                    Map search
-                </NavLink>
-            </li>
-            <li class="breadcrumb-item">
-                Map detail
-            </li>
-        </ol>
-    </nav>
-</div>
+@using Portfolio.UI.Components
 
 @if (MapDetail == null)
 {

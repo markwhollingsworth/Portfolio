@@ -1,13 +1,10 @@
-﻿using Dapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using Microsoft.Identity.Web.Resource;
-using Portfolio.Common.Models.Collectibles;
-using Portfolio.Common.Models.Pagination;
+using Portfolio.Shared.Enums;
+using Portfolio.Shared.Models;
 using Portfolio.Shared.Repository;
 using Portfolio.Shared.Requests.Queries;
-using System.Data;
 
 namespace Portfolio.API.Controllers
 {
@@ -23,24 +20,14 @@ namespace Portfolio.API.Controllers
         /// Field for storing the injected mediator dependency.
         /// </summary>
         private readonly ISender _mediator;
-        private readonly ILogger<InventoryController> _logger;
-        private readonly string? _connectionString;
-        private readonly CommandType _commandType;
-        private readonly int _commandTimeout;
 
         /// <summary>
         /// Constructor used to inject our mediator dependency.
         /// </summary>
         /// <param name="mediator">The required mediator dependency used for the mediator behavioral design pattern.</param>
-        /// <param name="logger"></param>
-        /// <param name="configuration"></param>
-        public InventoryController(ISender mediator, ILogger<InventoryController> logger, IConfiguration configuration)
+        public InventoryController(ISender mediator)
         {
             _mediator = mediator;
-            _logger = logger;
-            _connectionString = configuration.GetConnectionString("DefaultConnection");
-            _commandType = CommandType.StoredProcedure;
-            _commandTimeout = configuration.GetValue<int>("CommandTimeout");
         }
 
         ///// <summary>
@@ -54,44 +41,16 @@ namespace Portfolio.API.Controllers
         //}
 
         [HttpGet, Route("")]
-        public async Task<ActionResult<PaginatedResult<InventoryModel>>> GetInventory(
+        public async Task<ActionResult<PaginatedResult<CollectibleModel>>> GetInventory(
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 9)
         {
-            try
-            {
-                using var connection = new SqlConnection(_connectionString);
-                
-                var parameters = new
-                {
-                    PageNumber = pageNumber,
-                    PageSize = pageSize
-                };
-
-                using var multi = await connection.QueryMultipleAsync(
-                    "dbo.GetInventory", 
-                    parameters, 
-                    commandTimeout: _commandTimeout, 
-                    commandType: _commandType);
-
-                var totalRecords = await multi.ReadSingleAsync<int>();
-                var items = await multi.ReadAsync<InventoryModel>();
-
-                var result = new PaginatedResult<InventoryModel>
-                {
-                    Data = items,
-                    PageNumber = pageNumber,
-                    PageSize = pageSize,
-                    TotalRecords = totalRecords
-                };
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving paginated inventory");
-                return StatusCode(500, "An error occurred while retrieving inventory");
-            }
+            var searchCriteria = new SearchCriteria(
+                pageNumber,
+                pageSize,
+                CoinDenomination.All,
+                string.Empty);
+            return Ok(await _mediator.Send(new GetCollectibleQuery(searchCriteria)));
         }
     }
 }
