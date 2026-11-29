@@ -771,7 +771,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AspNetCore.SassCompiler" Version="1.80.6" />
+    <PackageReference Include="AspNetCore.SassCompiler" Version="1.108.1" />
     <PackageReference Include="OpenXmlPowerTools" Version="4.5.3.2" />
   </ItemGroup>
 
