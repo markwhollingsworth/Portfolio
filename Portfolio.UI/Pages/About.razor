@@ -46,7 +46,7 @@
                         </div>
                         <div class="col-lg-6 col-xl-5">
                             <h1 class="text-color-primary custom-font-size-1">Mark Hollingsworth</h1>
-                            <p class="text-color-dark font-weight-normal custom-font-size-3">Senior Software Developer at Brinks Home Security</p>
+                            <p class="text-color-dark font-weight-normal custom-font-size-3">Senior C#/.NET Full Stack Developer at Brinks Home Security</p>
                             <span class="custom-about-me-infos">
                                 <span class="custom-text-color-2 text-uppercase">Greater Hartford Area</span>
                                 <span class="custom-text-color-2 text-uppercase mb-3">Information Technology &amp; Services</span>
@@ -130,7 +130,7 @@
                         <div class="col">
                             <h2 class="mb-3 text-primary">About Me</h2>
                             <p>
-                                I am a seasoned <strong>Full Stack .NET Developer</strong> with more than a decade of hands‑on experience building modern, scalable, and user‑focused applications.
+                                I am a seasoned <strong>Full Stack .NET Developer</strong> with 14+ years of hands‑on experience delivering secure, scalable business applications across home security, utilities, fintech, healthcare, and transportation.
                                 Since beginning my professional journey in 2012, I’ve worked across the full development lifecycle—designing intuitive front‑end interfaces, architecting robust back‑end systems,
                                 and delivering solutions that balance performance, maintainability, and business value.
                             </p> <p>
@@ -139,7 +139,7 @@
                                 37 years in the Southwest before relocating to <strong>West Hartford, Connecticut</strong>, where I now live and continue to grow both personally and professionally.
                             </p>
                             <p>
-                                My technical strengths include the .NET ecosystem, C#, ASP.NET Core, Blazor, SQL Server, RESTful APIs, and modern JavaScript frameworks. I’m passionate about clean architecture,
+                                My technical strengths include C#/.NET, ASP.NET MVC, Blazor, Vue.js, REST APIs, SQL Server, Entity Framework, Dapper, Azure Functions, microservices, and automated background processing. I’m passionate about clean architecture,
                                 thoughtful UI/UX, and building applications that feel as good to use as they do to maintain.
                             </p>
                             <p class="mb-0">
@@ -159,121 +159,48 @@
                         <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Experience</h2>
                         <section class="timeline custom-timeline" id="timeline">
                             <div class="timeline-body">
-                                <article class="timeline-box right custom-box-shadow-2">
-                                    <div class="row">
-                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
-                                            <span class="from text-color-light text-uppercase">
-                                                From
-                                                <span class="font-weight-semibold">Jul 2023</span>
-                                            </span>
-                                            <span class="to text-color-light text-uppercase">
-                                                To
-                                                <span class="font-weight-semibold">Present</span>
-                                            </span>
-                                            <p class="text-color-light">@CalculateDuration(new DateTime(2023, 7, 1))</p>
-                                            <span class="company text-color-light font-weight-semibold">
-                                                <a href="https://www.brinkshome.com/" target="_blank" class="text-color-light">Brinks Home Security</a>
-                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Dallas, TX</span>
-                                            </span>
+                                @foreach (var job in Jobs)
+                                {
+                                    <article class="timeline-box right custom-box-shadow-2">
+                                        <div class="row">
+                                            <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                                <span class="from text-color-light text-uppercase">
+                                                    From
+                                                    <span class="font-weight-semibold">@job.Start.ToString("MMM yyyy")</span>
+                                                </span>
+                                                <span class="to text-color-light text-uppercase">
+                                                    To
+                                                    <span class="font-weight-semibold">@(job.End?.ToString("MMM yyyy") ?? "Present")</span>
+                                                </span>
+                                                <p class="text-color-light">@CalculateDuration(job.Start, job.End)</p>
+                                                <span class="company text-color-light font-weight-semibold">
+                                                    @if (job.CompanyUrl is not null)
+                                                    {
+                                                        <a href="@job.CompanyUrl" target="_blank" rel="noopener" class="text-color-light">@job.Company</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @job.Company
+                                                    }
+                                                    <span class="company-location text-color-light font-weight-normal text-uppercase">@job.Location</span>
+                                                </span>
+                                            </div>
+                                            <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                                <h4 class="text-color-dark font-weight-semibold">@job.Title</h4>
+                                                <ul class="custom-experience-list custom-text-color-2">
+                                                    @foreach (var highlight in job.Highlights)
+                                                    {
+                                                        <li>@highlight</li>
+                                                    }
+                                                </ul>
+                                                @if (!string.IsNullOrEmpty(job.Technologies))
+                                                {
+                                                    <p class="custom-text-color-2 mb-0"><strong>Technologies:</strong> @job.Technologies</p>
+                                                }
+                                            </div>
                                         </div>
-                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
-                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
-                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
-                                        </div>
-                                    </div>
-                                </article>
-                                <article class="timeline-box right custom-box-shadow-2">
-                                    <div class="row">
-                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
-                                            <span class="from text-color-light text-uppercase">
-                                                From
-                                                <span class="font-weight-semibold">Mar 2022</span>
-                                            </span>
-                                            <span class="to text-color-light text-uppercase">
-                                                To
-                                                <span class="font-weight-semibold">Jul 2023</span>
-                                            </span>
-                                            <p class="text-color-light">@CalculateDuration(new DateTime(2022, 3, 1), new DateTime(2023, 7, 1))</p>
-                                            <span class="company text-color-light font-weight-semibold">
-                                                <a href="https://www.srpnet.com/" target="_blank" class="text-color-light">SRP</a>
-                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Tempe, AZ</span>
-                                            </span>
-                                        </div>
-                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
-                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
-                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
-                                        </div>
-                                    </div>
-                                </article>
-                                <article class="timeline-box right custom-box-shadow-2">
-                                    <div class="row">
-                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
-                                            <span class="from text-color-light text-uppercase">
-                                                From
-                                                <span class="font-weight-semibold">Sep 2018</span>
-                                            </span>
-                                            <span class="to text-color-light text-uppercase">
-                                                To
-                                                <span class="font-weight-semibold">Jan 2022</span>
-                                            </span>
-                                            <p class="text-color-light">@CalculateDuration(new DateTime(2018, 9, 1), new DateTime(2022, 1, 1))</p>
-                                            <span class="company text-color-light font-weight-semibold">
-                                                <a href="https://hypur.com/" target="_blank" class="text-color-light">Hypur</a>
-                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Scottsdale, AZ</span>
-                                            </span>
-                                        </div>
-                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
-                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
-                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
-                                        </div>
-                                    </div>
-                                </article>
-                                <article class="timeline-box right custom-box-shadow-2">
-                                    <div class="row">
-                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
-                                            <span class="from text-color-light text-uppercase">
-                                                From
-                                                <span class="font-weight-semibold">Mar 2017</span>
-                                            </span>
-                                            <span class="to text-color-light text-uppercase">
-                                                To
-                                                <span class="font-weight-semibold">Sep 2018</span>
-                                            </span>
-                                            <p class="text-color-light">@CalculateDuration(new DateTime(2017, 3, 1), new DateTime(2018, 9, 1))</p>
-                                            <span class="company text-color-light font-weight-semibold">
-                                                Genius Avenue
-                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Scottsdale, AZ</span>
-                                            </span>
-                                        </div>
-                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
-                                            <h4 class="text-color-dark font-weight-semibold">Senior Software Developer</h4>
-                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
-                                        </div>
-                                    </div>
-                                </article>
-                                <article class="timeline-box right custom-box-shadow-2">
-                                    <div class="row">
-                                        <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
-                                            <span class="from text-color-light text-uppercase">
-                                                From
-                                                <span class="font-weight-semibold">May 2012</span>
-                                            </span>
-                                            <span class="to text-color-light text-uppercase">
-                                                To
-                                                <span class="font-weight-semibold">Mar 2017</span>
-                                            </span>
-                                            <p class="text-color-light">@CalculateDuration(new DateTime(2012, 5, 1), new DateTime(2017, 3, 1))</p>
-                                            <span class="company text-color-light font-weight-semibold">
-                                                <a href="https://www.uhaul.com/" target="_blank" class="text-color-light">U-Haul</a>
-                                                <span class="company-location text-color-light font-weight-normal text-uppercase">Phoenix, AZ</span>
-                                            </span>
-                                        </div>
-                                        <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
-                                            <h4 class="text-color-dark font-weight-semibold">Software Developer</h4>
-                                            <p class="custom-text-color-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam tincidunt nulla tortor, a imperdiet enim tristique nec. Nulla lobortis leo eget metus dapibus sodales. Sed placerat vitae dui vitae vehicula. Quisque in tincidunt ligula, nec dignissim arcu.</p>
-                                        </div>
-                                    </div>
-                                </article>
+                                    </article>
+                                }
                                 <div class="timeline-bar"></div>
                             </div>
                         </section>
@@ -320,69 +247,20 @@
 
         <section id="skills" class="section section-no-border bg-color-light m-0">
             <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-md-6 col-lg-8 mb-4 mb-md-0">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Skills & Language</h2>
-                                <div class="progress-bars custom-progress-bars">
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Start Up</span>
-                                    </div>
-
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="60%"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Innovation</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="80%" data-appear-animation-delay="300"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Products</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="70%" data-appear-animation-delay="600"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>CSS</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="90%" data-appear-animation-delay="900"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="progress-bars custom-progress-bars custom-md-margin-top-1">
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Javascript</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="60%"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Business</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="80%" data-appear-animation-delay="300"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>E-commerce</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="70%" data-appear-animation-delay="600"></div>
-                                    </div>
-                                    <div class="progress-label text-color-dark font-weight-semibold text-uppercase text-2">
-                                        <span>Creative</span>
-                                    </div>
-                                    <div class="progress mb-2">
-                                        <div class="progress-bar" data-appear-progress-animation="90%" data-appear-animation-delay="900"></div>
-                                    </div>
-                                </div>
+                <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Skills</h2>
+                <div class="row">
+                    @foreach (var group in SkillGroups)
+                    {
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <h5 class="text-color-primary font-weight-semibold mb-2">@group.Name</h5>
+                            <div class="custom-skill-tags">
+                                @foreach (var skill in group.Skills)
+                                {
+                                    <span>@skill</span>
+                                }
                             </div>
                         </div>
-                    </div>
+                    }
                 </div>
             </div>
         </section>
