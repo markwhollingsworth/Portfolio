@@ -455,3 +455,12 @@
         transform: none;
     }
 }
+
+/* Photography: owner's manage page */
+.photo-admin-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: #f1f1f1;
+}

@@ -7,6 +7,7 @@ using Portfolio.Shared.Interfaces.Collectibles;
 using Portfolio.UI.Security;
 using Portfolio.UI.Services;
 using Portfolio.UI.Services.Images;
+using Portfolio.UI.Services.Photos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,10 +35,13 @@ builder.Services.AddSingleton<IDenominationDataAccess, DenominationDataAccess>()
 builder.Services.AddSingleton<ICollectibleDataAccess, CollectibleDataAccess>();
 builder.Services.AddSingleton<IGradingCompanyDataAccess, GradingCompanyDataAccess>();
 builder.Services.AddSingleton<IPortfolioService, PortfolioService>();
-builder.Services.AddSingleton<IPhotoService>(sp => new PhotoService(
-    sp.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider,
-    sp.GetRequiredService<ILogger<PhotoService>>()));
 builder.Services.AddSingleton<HttpClient>();
+
+// Photographs live in Azure Blob Storage; the owner manages them at /photography/manage.
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IPhotoStore, BlobPhotoStore>();
+builder.Services.AddSingleton<IPhotoService, PhotoService>();
+builder.Services.AddSingleton<IPhotoAdminService, PhotoAdminService>();
 
 // Sign-in through Microsoft Entra, used only to add collectibles. The client secret comes from the
 // EntraSignIn__ClientSecret app setting (or user secrets locally), never from appsettings.json.
@@ -60,17 +64,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles(new StaticFileOptions
-{
-    OnPrepareResponse = ctx =>
-    {
-        // Photos rarely change, so browsers may keep them for a week instead of re-checking on every visit.
-        if (ctx.Context.Request.Path.StartsWithSegments("/img/photography"))
-        {
-            ctx.Context.Response.Headers.CacheControl = "public,max-age=604800";
-        }
-    },
-});
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

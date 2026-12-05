@@ -1,181 +1,133 @@
-using Microsoft.Extensions.FileProviders;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Primitives;
+using Portfolio.UI.Models;
 using Portfolio.UI.Services;
+using Portfolio.UI.Services.Photos;
+using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Services;
 
-public sealed class PhotoServiceTests : IDisposable
+public class PhotoServiceTests
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("photo-service-tests").FullName;
-    private readonly TestFileProvider _files;
+    private readonly InMemoryPhotoStore _store = new();
+    private readonly ManualTimeProvider _time = new(new DateTimeOffset(2026, 12, 5, 20, 0, 0, TimeSpan.Zero));
 
-    public PhotoServiceTests()
-    {
-        _files = new TestFileProvider(_root);
-    }
+    private PhotoService Service() => new(_store, NullLogger<PhotoService>.Instance, _time);
 
-    public void Dispose()
-    {
-        _files.Dispose();
-        Directory.Delete(_root, recursive: true);
-    }
-
-    private PhotoService Service() => new(_files, NullLogger<PhotoService>.Instance);
-
-    private void WriteManifest(string json)
-    {
-        Directory.CreateDirectory(Path.Combine(_root, "data"));
-        File.WriteAllText(Path.Combine(_root, "data", "photos.json"), json);
-    }
-
-    private void WriteImage(string relativePath)
-    {
-        var path = Path.Combine(_root, "img", "photography", relativePath);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllBytes(path, [0xFF, 0xD8]);
-    }
+    private static PhotoModel Photo(string id, bool published = true) =>
+        new() { Id = id, File = $"https://x.test/{id}.jpg", Title = id, Published = published };
 
     [Fact]
-    public async Task MissingManifest_GivesAnEmptyGallery()
+    public async Task NoCatalogYet_GivesAnEmptyGallery()
     {
         Assert.Equal(0, (await Service().GetGalleryAsync()).Count);
     }
 
-    [Theory]
-    [InlineData("not json")]
-    [InlineData("[{ \"file\": \"a.jpg\", \"dateTaken\": \"June 2024\" }]")]
-    [InlineData("{ \"file\": \"a.jpg\" }")]
-    public async Task InvalidManifest_GivesAnEmptyGallery(string json)
+    [Fact]
+    public async Task ShowsOnlyPublishedPhotos()
     {
-        WriteManifest(json);
+        _store.Seed(Photo("a"), Photo("draft", published: false), Photo("b"));
 
-        Assert.Equal(0, (await Service().GetGalleryAsync()).Count);
+        var gallery = await Service().GetGalleryAsync();
+
+        Assert.Equal(["a", "b"], gallery.Photos.Select(p => p.Id));
     }
 
     [Fact]
-    public async Task ReadsTheManifest_WithCommentsAndTrailingCommas()
+    public async Task CachesTheGallery_ForFiveMinutes()
     {
-        WriteManifest("""
-            // My photos
-            [
-              {
-                "file": "saguaro.jpg",
-                "title": "Saguaro",
-                "description": "At dusk",
-                "location": "Tucson, AZ",
-                "dateTaken": "2023-05-01",
-                "tags": [ "Arizona", "Desert", ],
-              },
-            ]
-            """);
-
-        var photo = Assert.Single((await Service().GetGalleryAsync()).Photos);
-
-        Assert.Equal("saguaro.jpg", photo.File);
-        Assert.Equal("Saguaro", photo.Title);
-        Assert.Equal("At dusk", photo.Description);
-        Assert.Equal("Tucson, AZ", photo.Location);
-        Assert.Equal(new DateOnly(2023, 5, 1), photo.DateTaken);
-        Assert.Equal(["Arizona", "Desert"], photo.Tags);
-    }
-
-    [Fact]
-    public async Task EmptyManifest_GivesAnEmptyGallery()
-    {
-        WriteManifest("[]");
-
-        Assert.Equal(0, (await Service().GetGalleryAsync()).Count);
-    }
-
-    [Fact]
-    public async Task UsesAThumbnailFromTheThumbsFolder_WhenOneExists()
-    {
-        WriteImage("saguaro.jpg");
-        WriteImage("thumbs/saguaro.jpg");
-        WriteImage("arizona/canyon.png");
-        WriteImage("arizona/thumbs/canyon.jpg");
-        WriteImage("barn.jpg");
-        WriteManifest("""
-            [
-              { "file": "saguaro.jpg", "dateTaken": "2024-01-04" },
-              { "file": "arizona/canyon.png", "dateTaken": "2024-01-03" },
-              { "file": "barn.jpg", "dateTaken": "2024-01-02" },
-              { "file": "harbor.jpg", "thumbnail": "small/harbor.jpg", "dateTaken": "2024-01-01" },
-              { "file": "https://cdn.example.test/remote.jpg" }
-            ]
-            """);
-
-        var photos = (await Service().GetGalleryAsync()).Photos;
-
-        Assert.Equal("img/photography/thumbs/saguaro.jpg", photos[0].ThumbnailUrl);
-        Assert.Equal("img/photography/arizona/thumbs/canyon.jpg", photos[1].ThumbnailUrl);
-        Assert.Equal("img/photography/barn.jpg", photos[2].ThumbnailUrl);
-        Assert.Equal("img/photography/small/harbor.jpg", photos[3].ThumbnailUrl);
-        Assert.Equal("https://cdn.example.test/remote.jpg", photos[4].ThumbnailUrl);
-    }
-
-    [Fact]
-    public async Task CachesTheGallery_AcrossCalls()
-    {
-        WriteManifest("""[{ "file": "a.jpg" }]""");
+        _store.Seed(Photo("a"));
         var service = Service();
 
         var first = await service.GetGalleryAsync();
-        WriteManifest("""[{ "file": "a.jpg" }, { "file": "b.jpg" }]""");
-        var second = await service.GetGalleryAsync();
+        _store.Seed(Photo("a"), Photo("b"));
+        _time.Advance(PhotoService.CacheDuration - TimeSpan.FromSeconds(1));
 
-        Assert.Same(first, second);
-        Assert.Equal(1, second.Count);
+        Assert.Same(first, await service.GetGalleryAsync());
+        Assert.Equal(1, _store.CatalogLoads);
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Equal(2, (await service.GetGalleryAsync()).Count);
+        Assert.Equal(2, _store.CatalogLoads);
     }
 
     [Fact]
-    public async Task ConcurrentCalls_ShareOneLoad()
+    public async Task Invalidate_ShowsChangesAtOnce()
     {
-        WriteManifest("""[{ "file": "a.jpg" }]""");
+        _store.Seed(Photo("a"));
+        var service = Service();
+        await service.GetGalleryAsync();
+
+        _store.Seed(Photo("a"), Photo("b"));
+        service.Invalidate();
+
+        Assert.Equal(2, (await service.GetGalleryAsync()).Count);
+    }
+
+    [Fact]
+    public async Task ConcurrentRequests_ShareOneRead()
+    {
+        _store.Seed(Photo("a"));
         var service = Service();
 
         var galleries = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => Task.Run(service.GetGalleryAsync)));
 
         Assert.All(galleries, g => Assert.Same(galleries[0], g));
+        Assert.Equal(1, _store.CatalogLoads);
     }
 
     [Fact]
-    public async Task ReloadsTheGallery_WhenTheManifestChanges()
+    public async Task StorageFailure_GivesAnEmptyGallery_AndRetriesAfterThirtySeconds()
     {
-        WriteManifest("""[{ "file": "a.jpg" }]""");
+        _store.LoadFailure = new IOException("storage is down");
         var service = Service();
+
+        Assert.Equal(0, (await service.GetGalleryAsync()).Count);
+
+        _store.LoadFailure = null;
+        _store.Seed(Photo("a"));
+        _time.Advance(PhotoService.RetryAfterFailure - TimeSpan.FromSeconds(1));
+        Assert.Equal(0, (await service.GetGalleryAsync()).Count);
+
+        _time.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(1, (await service.GetGalleryAsync()).Count);
+    }
+}
 
-        WriteManifest("""[{ "file": "a.jpg" }, { "file": "b.jpg" }]""");
-        _files.SignalChange();
+public class PhotoCatalogJsonTests
+{
+    [Fact]
+    public void RoundTrips_WithoutTheComputedUrls()
+    {
+        var photo = new PhotoModel
+        {
+            Id = "abc",
+            File = "https://x.test/photos/abc.jpg",
+            Thumbnail = "https://x.test/thumbs/abc.jpg",
+            Title = "Lake",
+            Location = "West Hartford, CT",
+            DateTaken = new DateOnly(2026, 9, 5),
+            Tags = ["Lake", "Connecticut"],
+            Published = false,
+            Uploaded = new DateTimeOffset(2026, 12, 5, 20, 0, 0, TimeSpan.Zero),
+        };
 
-        Assert.Equal(2, (await service.GetGalleryAsync()).Count);
+        var json = JsonSerializer.Serialize(new[] { photo }, BlobPhotoStore.JsonOptions);
+        var read = JsonSerializer.Deserialize<List<PhotoModel>>(json, BlobPhotoStore.JsonOptions)!.Single();
+
+        Assert.Equal(photo with { Tags = read.Tags }, read);
+        Assert.Equal(photo.Tags, read.Tags);
+        Assert.DoesNotContain("imageUrl", json);
+        Assert.DoesNotContain("thumbnailUrl", json);
+        Assert.DoesNotContain("altText", json);
     }
 
-    /// <summary>A physical file provider whose change notifications the test raises itself, so the test never waits on the OS.</summary>
-    private sealed class TestFileProvider(string root) : IFileProvider, IDisposable
+    [Fact]
+    public void Published_DefaultsToTrue_WhenMissing()
     {
-        private readonly PhysicalFileProvider _inner = new(root);
-        private CancellationTokenSource _change = new();
+        var read = JsonSerializer.Deserialize<List<PhotoModel>>("""[{ "id": "a", "file": "https://x.test/a.jpg" }]""", BlobPhotoStore.JsonOptions)!;
 
-        public IFileInfo GetFileInfo(string subpath) => _inner.GetFileInfo(subpath);
-
-        public IDirectoryContents GetDirectoryContents(string subpath) => _inner.GetDirectoryContents(subpath);
-
-        public IChangeToken Watch(string filter) => new CancellationChangeToken(_change.Token);
-
-        public void SignalChange()
-        {
-            var previous = Interlocked.Exchange(ref _change, new CancellationTokenSource());
-            previous.Cancel();
-            previous.Dispose();
-        }
-
-        public void Dispose()
-        {
-            _change.Dispose();
-            _inner.Dispose();
-        }
+        Assert.True(read.Single().Published);
     }
 }

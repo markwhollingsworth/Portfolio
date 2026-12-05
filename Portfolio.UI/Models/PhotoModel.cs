@@ -1,18 +1,29 @@
+using System.Text.Json.Serialization;
+
 namespace Portfolio.UI.Models;
 
 /// <summary>
-/// One photograph, as listed in wwwroot/data/photos.json.
+/// One photograph in the photo catalog, which the owner manages at /photography/manage.
 /// </summary>
 public sealed record PhotoModel
 {
     /// <summary>The web folder that relative <see cref="File"/> and <see cref="Thumbnail"/> paths live in.</summary>
     public const string ImageFolder = "img/photography/";
 
-    /// <summary>The full-size image: a path under <see cref="ImageFolder"/>, a site-rooted path or an http(s) URL.</summary>
+    /// <summary>A stable, unique id, also used in the stored images' names.</summary>
+    public string Id { get; init; } = string.Empty;
+
+    /// <summary>The full-size image: an http(s) URL, a site-rooted path or a path under <see cref="ImageFolder"/>.</summary>
     public string File { get; init; } = string.Empty;
 
-    /// <summary>An optional smaller image for the grid. When left out, thumbs/&lt;name&gt;.jpg is used if it exists.</summary>
+    /// <summary>A smaller image for the grid. When left out, the full image is used.</summary>
     public string? Thumbnail { get; init; }
+
+    /// <summary>Whether visitors can see the photo. New uploads start as drafts until the owner publishes them.</summary>
+    public bool Published { get; init; } = true;
+
+    /// <summary>When the photo was uploaded, so the manage page can list the newest first.</summary>
+    public DateTimeOffset? Uploaded { get; init; }
 
     public string Title { get; init; } = string.Empty;
 
@@ -24,10 +35,13 @@ public sealed record PhotoModel
 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
+    [JsonIgnore]
     public string ImageUrl => ToUrl(File);
 
+    [JsonIgnore]
     public string ThumbnailUrl => ToUrl(string.IsNullOrWhiteSpace(Thumbnail) ? File : Thumbnail);
 
+    [JsonIgnore]
     public string AltText => string.IsNullOrWhiteSpace(Title) ? "Photograph" : Title;
 
     /// <summary>
