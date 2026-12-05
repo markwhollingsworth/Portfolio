@@ -141,4 +141,37 @@ public class SqlDataAccessTests
         Assert.Null(await access.GetMintByIdAsync(1));
         Assert.Equal(2, logger.Entries.Count(e => e.Level == Microsoft.Extensions.Logging.LogLevel.Error));
     }
+
+    [Fact]
+    public async Task CollectibleDataAccess_AddImageAsync_ReturnsFalse_AndLogsError_OnFailure()
+    {
+        var logger = new ListLogger<CollectibleDataAccess>();
+
+        var saved = await new CollectibleDataAccess(logger, TestConfiguration.Create()).AddImageAsync(7, "https://example.test/a.jpg");
+
+        Assert.False(saved);
+        Assert.True(logger.HasErrors);
+    }
+
+    [Fact]
+    public async Task CollectibleDataAccess_GetImagesAsync_ReturnsEmpty_AndLogsError_OnFailure()
+    {
+        var logger = new ListLogger<CollectibleDataAccess>();
+
+        var images = await new CollectibleDataAccess(logger, TestConfiguration.Create()).GetImagesAsync(7);
+
+        Assert.Empty(images);
+        Assert.True(logger.HasErrors);
+    }
+
+    [Fact]
+    public async Task GradingCompanyDataAccess_GetGradingCompaniesAsync_ReturnsNull_AndLogsError_OnFailure()
+    {
+        var logger = new ListLogger<IGradingCompanyDataAccess>();
+
+        var result = await new GradingCompanyDataAccess(logger, TestConfiguration.Create()).GetGradingCompaniesAsync();
+
+        Assert.Null(result);
+        Assert.True(logger.HasErrors);
+    }
 }

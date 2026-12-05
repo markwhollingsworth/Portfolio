@@ -56,6 +56,16 @@
                             </div>
                         }
 
+                        <AuthorizeView Policy="@CollectibleAdmin.PolicyName">
+                            <Authorized>
+                                <div class="mb-3">
+                                    <NavLink href="/collectible/add" id="addCollectibleLink" class="btn btn-dark btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-2 py-2">
+                                        <i class="fas fa-plus me-1"></i> Add collectible
+                                    </NavLink>
+                                </div>
+                            </Authorized>
+                        </AuthorizeView>
+
                         <h5 class="font-weight-semi-bold pt-3">Categories</h5>
                         <ul class="nav nav-list flex-column">
                             <li class="nav-item">
@@ -157,17 +167,20 @@
                                             <div class="product-thumb-info-badges-wrapper">
                                                 <span class="badge badge-ecommerce text-bg-warning">@collectible.Quantity In Stock</span>
                                             </div>
-                                            <div class="addtocart-btn-wrapper">
-                                                <a href="#" class="text-decoration-none addtocart-btn" title="Add to Cart" @onclick="() => AddToCart(collectible.Id)" @onclick:preventDefault="true">
-                                                    <i class="icons icon-bag"></i>
-                                                </a>
-                                            </div>
+                                            @if (collectible.IsForSale)
+                                            {
+                                                <div class="addtocart-btn-wrapper">
+                                                    <a href="#" class="text-decoration-none addtocart-btn" title="Add to Cart" @onclick="() => AddToCart(collectible.Id)" @onclick:preventDefault="true">
+                                                        <i class="icons icon-bag"></i>
+                                                    </a>
+                                                </div>
+                                            }
                                             <a href="#" class="quick-view text-uppercase font-weight-semibold text-2" @onclick="() => QuickView(collectible.Id)" @onclick:preventDefault="true">
                                                 QUICK VIEW
                                             </a>
                                             <NavLink href="@collectible.ToCollectibleUrl()">
                                                 <div class="product-thumb-info-image">
-                                                    <img alt="@collectible.Description" class="img-fluid" src="@GetProductImage(collectible.Id)">
+                                                    <img alt="@collectible.Description" class="img-fluid" src="@GetProductImage(collectible)" loading="lazy">
                                                 </div>
                                             </NavLink>
                                         </div>

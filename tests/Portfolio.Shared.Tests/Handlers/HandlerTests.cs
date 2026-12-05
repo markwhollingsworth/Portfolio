@@ -151,4 +151,31 @@ public class HandlerTests
         Assert.Null(await new GetMapByIdHandler(_maps).Handle(new GetMapByIdQuery(1), Ct));
         Assert.Null(await new GetMintsHandler(_mints).Handle(new GetMintsQuery(), Ct));
     }
+
+    [Fact]
+    public async Task AddCollectibleImageHandler_RecordsThePhoto()
+    {
+        _collectibles.AddImageAsync(7, "https://example.test/a.jpg").Returns(true);
+
+        Assert.True(await new AddCollectibleImageHandler(_collectibles).Handle(new AddCollectibleImageCommand(7, "https://example.test/a.jpg"), Ct));
+        await _collectibles.Received(1).AddImageAsync(7, "https://example.test/a.jpg");
+    }
+
+    [Fact]
+    public async Task GetCollectibleImagesHandler_ReturnsThePhotos()
+    {
+        IReadOnlyList<string> images = ["https://example.test/a.jpg", "https://example.test/b.jpg"];
+        _collectibles.GetImagesAsync(7).Returns(images);
+
+        Assert.Same(images, await new GetCollectibleImagesHandler(_collectibles).Handle(new GetCollectibleImagesQuery(7), Ct));
+    }
+
+    [Fact]
+    public async Task GetGradingCompaniesHandler_ReturnsAllGradingCompanies()
+    {
+        var all = new[] { new GradingCompanyModel { Id = 1, Abbreviation = "PCGS" } };
+        _gradingCompanies.GetGradingCompaniesAsync().Returns(all);
+
+        Assert.Same(all, await new GetGradingCompaniesHandler(_gradingCompanies).Handle(new GetGradingCompaniesQuery(), Ct));
+    }
 }

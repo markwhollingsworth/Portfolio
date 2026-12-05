@@ -35,6 +35,8 @@ BEGIN
 	      ,c.Description 
 		  ,c.ListPrice
 		  ,ISNULL(c.Quantity, 0) AS Quantity
+		  ,c.IsForSale
+		  ,img.Url AS ImageUrl
 		  ,MintId = m.Id
 		  ,DenominationId = d.Id
 		  ,GradingCompanyId = gc.Id
@@ -48,6 +50,10 @@ BEGIN
 	  ON c.MintId = m.Id
 	LEFT JOIN dbo.GradingCompany gc
 	  ON gc.Id = c.GradingCompanyId
+	OUTER APPLY (SELECT TOP (1) ci.Url
+	             FROM dbo.CoinImage ci
+	             WHERE ci.CoinId = c.Id
+	             ORDER BY ci.SortOrder, ci.Id) img
 	WHERE (@Denomination = 0 OR DenominationId = @Denomination)
 	  AND (@SearchTerm IS NULL OR c.Description LIKE '%' + @SanitizedSearch + '%')
 	ORDER BY c.Id

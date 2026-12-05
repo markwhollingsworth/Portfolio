@@ -11,5 +11,7 @@ namespace Portfolio.Shared.Interfaces
         Task<PaginatedResult<CollectibleModel>> GetCollectiblesAsync(GetCollectibleQuery query);
         Task<IEnumerable<CollectibleModel>> GetAllCollectiblesAsync();
         Task<int> SaveCollectibleAsync(AddCollectibleRequest request);
+        Task<bool> AddImageAsync(int collectibleId, string url);
+        Task<IReadOnlyList<string>> GetImagesAsync(int collectibleId);
     }
 }

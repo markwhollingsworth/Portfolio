@@ -1,0 +1,13 @@
+@namespace Portfolio.UI.Pages
+@inject NavigationManager Navigation
+
+@* Sends a signed-out visitor to Microsoft sign-in, then back to the page they asked for. *@
+<div class="container py-5"><LoadingIndicator Text="Redirecting to sign in…" /></div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        var returnPath = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        Navigation.NavigateTo(AccountEndpoints.SignInUrl(returnPath), forceLoad: true);
+    }
+}

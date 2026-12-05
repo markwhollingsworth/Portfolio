@@ -34,5 +34,22 @@ namespace Portfolio.Shared.DataAccess
 
             return gradingCompany;
         }
+
+        public async Task<IEnumerable<GradingCompanyModel>?> GetGradingCompaniesAsync()
+        {
+            IEnumerable<GradingCompanyModel>? gradingCompanies = null;
+
+            try
+            {
+                using SqlConnection connection = new(_config.ConnectionString);
+                gradingCompanies = await connection.QueryAsync<GradingCompanyModel>("dbo.GetGradingCompanies", null, null, _config.CommandTimeout, _config.CommandType);
+            }
+            catch (Exception ex)
+            {
+                _config.Logger.LogError(ex.Message);
+            }
+
+            return gradingCompanies;
+        }
     }
 }

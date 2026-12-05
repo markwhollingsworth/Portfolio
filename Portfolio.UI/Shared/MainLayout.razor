@@ -105,6 +105,21 @@
                     <div class="row">
                         <div class="col-12 text-center">
                             <p class="mb-0">Mark Hollingsworth © @DateTime.Now.Year. All Rights Reserved</p>
+                            <p class="mb-0 mt-1 text-1" id="footerAccount">
+                                <AuthorizeView>
+                                    <Authorized>
+                                        <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
+                                            <Authorized>
+                                                <NavLink href="/collectible/add">Add collectible</NavLink> ·
+                                            </Authorized>
+                                        </AuthorizeView>
+                                        <a href="@AccountEndpoints.SignOutUrl("/")">Sign out</a>
+                                    </Authorized>
+                                    <NotAuthorized>
+                                        <a href="@AccountEndpoints.SignInUrl("/collectible/add")" rel="nofollow">Sign in</a>
+                                    </NotAuthorized>
+                                </AuthorizeView>
+                            </p>
                         </div>
                     </div>
                 </div>

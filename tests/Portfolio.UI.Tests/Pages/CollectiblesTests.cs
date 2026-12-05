@@ -9,13 +9,15 @@ namespace Portfolio.UI.Tests.Pages;
 
 public class CollectiblesTests : UiTestContext
 {
-    private static CollectibleModel Coin(int id, string description = "") => new()
+    private static CollectibleModel Coin(int id, string description = "", bool isForSale = true, string? imageUrl = null) => new()
     {
         Id = id,
         Description = string.IsNullOrEmpty(description) ? $"Coin {id}" : description,
         CollectibleType = CollectibleType.Coin,
         ListPrice = 12.5m,
         Quantity = 2,
+        IsForSale = isForSale,
+        ImageUrl = imageUrl,
     };
 
     private static PaginatedResult<CollectibleModel> Page(int pageNumber, int totalRecords, params CollectibleModel[] items) =>
@@ -336,6 +338,48 @@ public class CollectiblesTests : UiTestContext
         cut.Find("a.quick-view").Click();
 
         Assert.Single(cut.FindAll(".product"));
+    }
+
+    [Fact]
+    public void HidesAddToCart_ForItemsNotForSale()
+    {
+        Returns(Page(1, 2, Coin(1, "For sale"), Coin(2, "In the collection", isForSale: false)));
+        var cut = Render<CollectiblesPage>();
+
+        var products = cut.FindAll(".product");
+        Assert.Single(products[0].QuerySelectorAll("a.addtocart-btn"));
+        Assert.Empty(products[1].QuerySelectorAll("a.addtocart-btn"));
+    }
+
+    [Fact]
+    public void ShowsTheFirstPhoto_WhenAnItemHasOne()
+    {
+        Returns(Page(1, 2, Coin(1, imageUrl: "https://example.test/coins/1/a.jpg"), Coin(2)));
+        var cut = Render<CollectiblesPage>();
+
+        var images = cut.FindAll(".product-thumb-info-image img");
+        Assert.Equal("https://example.test/coins/1/a.jpg", images[0].GetAttribute("src"));
+        Assert.Equal("img/no-image.svg", images[1].GetAttribute("src"));
+    }
+
+    [Fact]
+    public void AddCollectibleButton_IsShownOnlyToTheOwner()
+    {
+        Returns(Page(1, 1, Coin(1)));
+
+        Assert.Empty(Render<CollectiblesPage>().FindAll("#addCollectibleLink"));
+
+        SignInAsAdmin();
+        Assert.Equal("/collectible/add", Render<CollectiblesPage>().Find("#addCollectibleLink").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void AddCollectibleButton_IsHiddenFromOtherSignedInUsers()
+    {
+        Returns(Page(1, 1, Coin(1)));
+        SignInAsSomeoneElse();
+
+        Assert.Empty(Render<CollectiblesPage>().FindAll("#addCollectibleLink"));
     }
 
     private static List<AngleSharp.Dom.IElement> Arrows(IRenderedComponent<CollectiblesPage> cut) =>

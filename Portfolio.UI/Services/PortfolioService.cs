@@ -45,6 +45,12 @@ namespace Portfolio.UI.Services
             return rowsAffected;
         }
 
+        public Task<bool> AddCollectibleImageAsync(int collectibleId, string url) =>
+            new AddCollectibleImageHandler(_collectibleDataAccess).Handle(new AddCollectibleImageCommand(collectibleId, url), CancellationToken.None);
+
+        public Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId) =>
+            new GetCollectibleImagesHandler(_collectibleDataAccess).Handle(new GetCollectibleImagesQuery(collectibleId), CancellationToken.None);
+
         public async Task<MarkupString> ConvertDocumentToHtmlAsync(string key)
         {
             XElement? html = null;
@@ -133,6 +139,12 @@ namespace Portfolio.UI.Services
             var request = new GetGradingCompanyByIdQuery(id);
             var gradingCompany = await handler.Handle(request, new CancellationToken());
             return gradingCompany;
+        }
+
+        public async Task<IEnumerable<GradingCompanyModel>?> GetGradingCompaniesAsync()
+        {
+            var handler = new GetGradingCompaniesHandler(_gradingCompanyDataAccess);
+            return await handler.Handle(new GetGradingCompaniesQuery(), new CancellationToken());
         }
 
         public async Task<MapModel?> GetMapByIdAsync(int id)

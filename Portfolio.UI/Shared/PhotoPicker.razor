@@ -1,0 +1,73 @@
+@namespace Portfolio.UI.Pages
+@using Portfolio.UI.Services.Images
+
+@* Picks collectible photos. On a phone the browser offers the camera as well as the photo library.
+   Files the rules reject are listed with the reason and left out of what OnChange reports. *@
+<div class="form-group">
+    <label class="form-label text-color-dark text-3" for="@InputId">@Label</label>
+    <InputFile id="@InputId" class="form-control form-control-lg text-3 h-auto py-2" accept="@CollectibleImageRules.Accept" multiple OnChange="FilesChosen" disabled="@Disabled" />
+    <small class="form-text text-muted d-block mt-1">
+        JPEG, PNG or WebP, up to @(CollectibleImageRules.MaxBytes / (1024 * 1024)) MB each, @CollectibleImageRules.MaxFilesPerUpload at a time.
+    </small>
+
+    @if (_accepted.Count > 0 || _rejected.Count > 0)
+    {
+        <ul class="list list-unstyled text-2 mt-2 mb-0 photo-picker-files">
+            @foreach (var file in _accepted)
+            {
+                <li class="mb-1"><i class="fas fa-image text-color-primary me-2"></i>@file.Name <span class="text-muted">(@SizeText(file.Size))</span></li>
+            }
+            @foreach (var (name, reason) in _rejected)
+            {
+                <li class="mb-1 text-color-danger"><i class="fas fa-times-circle me-2"></i>@name: @reason</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "Photos";
+    [Parameter] public string InputId { get; set; } = "photos";
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>The files that passed the checks, each time the selection changes.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<IBrowserFile>> OnChange { get; set; }
+
+    private List<IBrowserFile> _accepted = [];
+    private List<(string Name, string Reason)> _rejected = [];
+
+    private async Task FilesChosen(InputFileChangeEventArgs e)
+    {
+        _accepted = [];
+        _rejected = [];
+
+        var files = e.FileCount > CollectibleImageRules.MaxFilesPerUpload
+            ? e.GetMultipleFiles(e.FileCount).Take(CollectibleImageRules.MaxFilesPerUpload).ToList()
+            : e.GetMultipleFiles(CollectibleImageRules.MaxFilesPerUpload).ToList();
+
+        foreach (var file in files)
+        {
+            var error = CollectibleImageRules.CheckFile(file.ContentType, file.Size);
+            if (error == null)
+                _accepted.Add(file);
+            else
+                _rejected.Add((file.Name, error));
+        }
+
+        if (e.FileCount > CollectibleImageRules.MaxFilesPerUpload)
+            _rejected.Add(($"{e.FileCount - CollectibleImageRules.MaxFilesPerUpload} more", $"only {CollectibleImageRules.MaxFilesPerUpload} photos can be added at a time"));
+
+        await OnChange.InvokeAsync(_accepted);
+    }
+
+    /// <summary>Clears the list after the parent has uploaded the files.</summary>
+    public void Clear()
+    {
+        _accepted = [];
+        _rejected = [];
+        StateHasChanged();
+    }
+
+    private static string SizeText(long bytes) =>
+        bytes >= 1024 * 1024 ? $"{bytes / (1024.0 * 1024):0.0} MB" : $"{Math.Max(1, bytes / 1024)} KB";
+}
