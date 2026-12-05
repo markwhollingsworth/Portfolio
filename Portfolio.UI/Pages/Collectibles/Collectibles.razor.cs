@@ -185,7 +185,8 @@ namespace Portfolio.UI.Pages.Collectibles
 
         private string GetProductImage(int itemId)
         {
-            return "https://numismatiststorage.blob.core.windows.net/coins/1888-O.png";
+            // No per-item images yet; show a neutral placeholder instead of a stock coin photo.
+            return "img/no-image.svg";
         }
 
         private void AddToCart(int itemId)
