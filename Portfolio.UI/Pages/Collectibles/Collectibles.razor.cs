@@ -28,6 +28,7 @@ namespace Portfolio.UI.Pages.Collectibles
         private int _pageSize = 9;
         private int _totalPages = 1;
         private int _totalRecords = 0;
+        private bool _scrollToTop;
 
         // Submenu state
         private bool _isCoinsExpanded = false;
@@ -50,6 +51,12 @@ namespace Portfolio.UI.Pages.Collectibles
                     // A theme plugin failing must not end the circuit: that leaves the
                     // page inert, and its href="#" links then navigate to "/#".
                 }
+            }
+
+            if (_scrollToTop)
+            {
+                _scrollToTop = false;
+                await PageScroll.ToTopAsync(JSRuntime);
             }
         }
 
@@ -171,6 +178,7 @@ namespace Portfolio.UI.Pages.Collectibles
                 return;
 
             await LoadInventoryAsync(page, _selectedDenomination);
+            _scrollToTop = true;
             StateHasChanged();
         }
 

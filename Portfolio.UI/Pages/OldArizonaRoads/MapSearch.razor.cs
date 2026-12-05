@@ -1,11 +1,17 @@
 ﻿using Portfolio.Shared.Models;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Portfolio.UI.Pages
 {
     public partial class MapSearch : ComponentBase
     {
         private const int _pageSize = 8;
+
+        [Inject]
+        public IJSRuntime JSRuntime { get; set; } = default!;
+
+        private bool _scrollToTop;
 
         private string? _searchInput;
         private string? _searchText { get; set; }
@@ -96,10 +102,20 @@ namespace Portfolio.UI.Pages
 
         private void ChangePage(int page)
         {
-            if (page < 1 || page > _totalPages)
+            if (page < 1 || page > _totalPages || page == CurrentPage)
                 return;
 
             CurrentPage = page;
+            _scrollToTop = true;
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (!_scrollToTop)
+                return;
+
+            _scrollToTop = false;
+            await PageScroll.ToTopAsync(JSRuntime);
         }
 
         private void PreviousPage()
