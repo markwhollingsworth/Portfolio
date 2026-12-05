@@ -19,10 +19,7 @@
             @if (_collectibles == null)
             {
                 <div class="col-sm col-md col-lg col-xl">
-                    <div id="global-loader">
-                        <div class="whirly-loader">
-                        </div>
-                    </div>
+                    <LoadingIndicator Text="Loading collectibles…" />
                 </div>
             }
             else

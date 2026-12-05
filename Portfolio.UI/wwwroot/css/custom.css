@@ -221,3 +221,12 @@
     border-bottom: 2px solid var(--primary, #0088cc);
     background: rgba(0, 0, 0, 0.04);
 }
+
+/* Loading indicator: reserve space so the bounce loader isn't collapsed */
+.loading-indicator {
+    min-height: 300px;
+}
+
+.loading-indicator .bounce-loader > div {
+    background-color: var(--primary, #4caf50);
+}
