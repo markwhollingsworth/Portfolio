@@ -231,17 +231,19 @@
     background-color: var(--primary, #4caf50);
 }
 
-/* Home page: photography preview strip */
+/* Home page: photography preview, a 2×2 grid on every screen size, kept to a moderate width on desktop */
 .home-photo-strip {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-@media (max-width: 575.98px) {
-    .home-photo-strip {
-        grid-template-columns: repeat(2, 1fr);
-    }
+.home-photo-strip a {
+    display: block;
+    overflow: hidden;
 }
 
 .home-photo-strip img {
