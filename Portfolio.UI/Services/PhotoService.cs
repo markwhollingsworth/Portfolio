@@ -1,105 +1,86 @@
-using System.Text.Json;
-using Microsoft.Extensions.FileProviders;
-using Portfolio.UI.Models;
+using Portfolio.UI.Services.Photos;
 
 namespace Portfolio.UI.Services;
 
 public interface IPhotoService
 {
-    /// <summary>The photo gallery, read once from the manifest and cached until the manifest changes.</summary>
+    /// <summary>The published photos, read from the photo store and cached briefly.</summary>
     Task<PhotoGallery> GetGalleryAsync();
+
+    /// <summary>Drops the cached gallery, so the next request sees the owner's latest changes.</summary>
+    void Invalidate();
 }
 
 /// <summary>
-/// Reads the photo manifest (wwwroot/data/photos.json) from the web root. The parsed gallery is cached
-/// for the life of the app and dropped when the manifest file changes, so adding a photo needs no restart.
+/// Serves the gallery from the photo store's catalog. The parsed, indexed gallery is shared by every visitor
+/// for <see cref="CacheDuration"/>, so browsing never waits on storage, and is dropped at once when the owner
+/// changes a photo. If storage can't be read the gallery is empty, and reading is retried after
+/// <see cref="RetryAfterFailure"/> rather than on every request.
 /// </summary>
 public sealed class PhotoService : IPhotoService
 {
-    public const string ManifestPath = "data/photos.json";
-    public const string ThumbnailFolder = "thumbs/";
+    public static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
+    public static readonly TimeSpan RetryAfterFailure = TimeSpan.FromSeconds(30);
 
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
-
-    private readonly IFileProvider _files;
+    private readonly IPhotoStore _store;
     private readonly ILogger<PhotoService> _logger;
+    private readonly TimeProvider _time;
     private readonly object _lock = new();
-    private Task<PhotoGallery>? _gallery;
+    private CacheEntry? _cache;
 
-    public PhotoService(IFileProvider webRoot, ILogger<PhotoService> logger)
+    public PhotoService(IPhotoStore store, ILogger<PhotoService> logger, TimeProvider time)
     {
-        _files = webRoot;
+        _store = store;
         _logger = logger;
+        _time = time;
     }
 
     public Task<PhotoGallery> GetGalleryAsync()
     {
-        var gallery = Volatile.Read(ref _gallery);
-        if (gallery != null)
-        {
-            return gallery;
-        }
-
         lock (_lock)
         {
-            return _gallery ??= LoadAsync();
+            if (_cache == null || _time.GetUtcNow() >= _cache.Expires)
+            {
+                var entry = new CacheEntry { Expires = _time.GetUtcNow() + CacheDuration };
+                entry.Gallery = LoadAsync(entry);
+                _cache = entry;
+            }
+
+            return _cache.Gallery;
         }
     }
 
-    private async Task<PhotoGallery> LoadAsync()
+    public void Invalidate()
     {
-        // Watch before reading, so a change made while the file is being read still clears the cache.
-        _files.Watch(ManifestPath).RegisterChangeCallback(static state => ((PhotoService)state!).Reset(), this);
-
-        var manifest = _files.GetFileInfo(ManifestPath);
-        if (!manifest.Exists)
+        lock (_lock)
         {
-            _logger.LogWarning("Photo manifest {Path} was not found; the gallery is empty.", ManifestPath);
-            return PhotoGallery.Empty;
+            _cache = null;
         }
+    }
 
+    private async Task<PhotoGallery> LoadAsync(CacheEntry entry)
+    {
         try
         {
-            await using var stream = manifest.CreateReadStream();
-            var photos = await JsonSerializer.DeserializeAsync<List<PhotoModel>>(stream, JsonOptions) ?? [];
-            return new PhotoGallery(photos.Select(WithDetectedThumbnail));
+            var catalog = await _store.LoadCatalogAsync();
+            return new PhotoGallery(catalog.Photos.Where(p => p.Published));
         }
-        catch (Exception ex) when (ex is JsonException or IOException)
+        catch (Exception ex)
         {
-            _logger.LogError(ex, "Photo manifest {Path} could not be read; the gallery is empty.", ManifestPath);
+            _logger.LogError(ex, "The photo catalog could not be read; the gallery is empty for now.");
+            lock (_lock)
+            {
+                entry.Expires = _time.GetUtcNow() + RetryAfterFailure;
+            }
+
             return PhotoGallery.Empty;
         }
     }
 
-    private void Reset()
+    private sealed class CacheEntry
     {
-        lock (_lock)
-        {
-            _gallery = null;
-        }
+        public Task<PhotoGallery> Gallery { get; set; } = default!;
+
+        public DateTimeOffset Expires { get; set; }
     }
-
-    /// <summary>Uses thumbs/&lt;name&gt;.jpg as the thumbnail when the manifest names none and that file exists.</summary>
-    private PhotoModel WithDetectedThumbnail(PhotoModel photo)
-    {
-        if (!string.IsNullOrWhiteSpace(photo.Thumbnail) || !IsLocal(photo.File))
-        {
-            return photo;
-        }
-
-        var file = photo.File.Trim().Replace('\\', '/');
-        var folder = file.Contains('/') ? file[..(file.LastIndexOf('/') + 1)] : string.Empty;
-        var thumbnail = folder + ThumbnailFolder + Path.GetFileNameWithoutExtension(file) + ".jpg";
-
-        return _files.GetFileInfo(PhotoModel.ImageFolder + thumbnail).Exists
-            ? photo with { Thumbnail = thumbnail }
-            : photo;
-    }
-
-    private static bool IsLocal(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && PhotoModel.ToUrl(path).StartsWith(PhotoModel.ImageFolder, StringComparison.Ordinal);
 }
