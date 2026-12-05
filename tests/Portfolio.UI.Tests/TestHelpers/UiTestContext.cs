@@ -13,6 +13,12 @@ public abstract class UiTestContext : BunitContext
     protected IPortfolioService Portfolio { get; } = Substitute.For<IPortfolioService>();
     protected Dictionary<string, string?> Settings { get; } = new() { ["ResumeUrl"] = "https://example.test/resume.pdf" };
 
+    static UiTestContext()
+    {
+        // bUnit waits 1 second by default, which is too tight when test assemblies run in parallel on a busy CI agent.
+        DefaultWaitTimeout = TimeSpan.FromSeconds(10);
+    }
+
     protected UiTestContext()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using System.Globalization;
+using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -143,11 +144,7 @@ namespace Portfolio.Shared.DataAccess
                 try
                 {
                     using SqlConnection connection = new(_configuration.ConnectionString);
-                    var parameters = new
-                    {
-                    };
-
-                    rowsAffected = await connection.ExecuteAsync("dbo.SaveCollectible", parameters, null, _configuration.CommandTimeout, _configuration.CommandType);
+                    rowsAffected = await connection.ExecuteAsync("dbo.SaveCoin", ToSaveCoinParameters(request), null, _configuration.CommandTimeout, _configuration.CommandType);
                 }
                 catch (Exception ex)
                 {
@@ -158,5 +155,31 @@ namespace Portfolio.Shared.DataAccess
             return rowsAffected;
         }
 
+        /// <summary>
+        /// Maps a request onto the parameters of dbo.SaveCoin, which inserts the coin and its purchase detail.
+        /// </summary>
+        public static object ToSaveCoinParameters(AddCollectibleRequest request)
+        {
+            var purchase = request.PurchaseDetail ?? new PurchaseDetail();
+
+            return new
+            {
+                Year = request.Year ?? string.Empty, // dbo.Coin.Year is NOT NULL
+                request.ListPrice,
+                request.Description,
+                purchase.Quantity,
+                Subtotal = purchase.Subtotal ?? 0M,
+                purchase.Shipping,
+                purchase.Tax,
+                purchase.Total,
+                Date = DateTime.TryParse(purchase.Date, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date) ? date : (DateTime?)null,
+                purchase.SellerName,
+                purchase.SellerAddress,
+                request.MintId,
+                request.DenominationId,
+                request.GradingCompanyId,
+                request.Grade,
+            };
+        }
     }
 }
