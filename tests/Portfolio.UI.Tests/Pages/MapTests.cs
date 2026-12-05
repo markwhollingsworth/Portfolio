@@ -57,6 +57,34 @@ public class MapComponentTests : UiTestContext
         Assert.Equal("June 1956 Arizona Highway map", cut.Find("h1").TextContent);
     }
 
+    [Theory]
+    [InlineData("First paragraph.\r\n\r\nSecond paragraph.")]
+    [InlineData("First paragraph.\n\nSecond paragraph.")]
+    [InlineData("  First paragraph.\n \n\n Second paragraph.  \n")]
+    public void LongDescription_RendersOneParagraphPerBlankLineSeparatedBlock(string text)
+    {
+        var map = Map();
+        map.LongDescription = text;
+
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, map));
+
+        Assert.Equal(["First paragraph.", "Second paragraph."], cut.FindAll(".post-content > p").Select(p => p.TextContent).ToArray());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void MissingLongDescription_RendersNoParagraphs(string? text)
+    {
+        var map = Map();
+        map.LongDescription = text;
+
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, map));
+
+        Assert.Empty(cut.FindAll(".post-content > p"));
+    }
+
     [Fact]
     public void LoadsZoomify_WithTheMapUrl()
     {
