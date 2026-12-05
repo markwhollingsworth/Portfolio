@@ -32,6 +32,8 @@ public abstract class UiTestContext : BunitContext
 
     protected ICollectibleImageUploader ImageUploader { get; } = Substitute.For<ICollectibleImageUploader>();
 
+    protected ICollectibleDeleter Deleter { get; } = Substitute.For<ICollectibleDeleter>();
+
     protected void SignInAsAdmin() => SignInAs(AdminObjectId, CollectibleAdmin.PolicyName);
 
     protected void SignInAsSomeoneElse() => SignInAs("33333333-3333-3333-3333-333333333333");
@@ -50,6 +52,7 @@ public abstract class UiTestContext : BunitContext
         Settings["EntraSignIn:TenantId"] = TenantId;
         Settings["CollectibleAdmin:ObjectIds"] = AdminObjectId;
         Services.AddSingleton(ImageUploader);
+        Services.AddSingleton(Deleter);
         Services.AddSingleton(Portfolio);
         Photos.GetGalleryAsync().Returns(PhotoGallery.Empty);
         Services.AddSingleton(Photos);

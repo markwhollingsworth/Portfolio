@@ -31,6 +31,12 @@ namespace Portfolio.UI.Pages
         [Inject]
         public IConfiguration Configuration { get; set; } = default!;
 
+        [Inject]
+        public ICollectibleDeleter Deleter { get; set; } = default!;
+
+        [Inject]
+        public NavigationManager Navigation { get; set; } = default!;
+
         [CascadingParameter]
         public Task<AuthenticationState>? AuthenticationState { get; set; }
 
@@ -41,6 +47,12 @@ namespace Portfolio.UI.Pages
         private PhotoPicker? _photoPicker;
         private bool _uploading;
         private List<ImageUploadResult> _uploadFailures = [];
+        private bool _confirmingDelete;
+        private bool _deleting;
+        private string? _deleteError;
+
+        /// <summary>Only coins are stored in the database, so only a coin that was found can be deleted.</summary>
+        public bool CanDelete => Collectible?.Id > 0 && CollectibleType == (int)global::Portfolio.Shared.Enums.CollectibleType.Coin;
         public MintModel? Mint { get; set; }
         public DenominationModel? Denomination { get; set; }
         public GradingCompanyModel? GradingCompany { get; set; }
@@ -151,6 +163,46 @@ namespace Portfolio.UI.Pages
                 _uploading = false;
                 _photoPicker?.Clear();
             }
+        }
+
+        private void StartDelete()
+        {
+            _confirmingDelete = true;
+            _deleteError = null;
+        }
+
+        private void CancelDelete() => _confirmingDelete = false;
+
+        /// <summary>Deletes the collectible for the signed-in owner, then returns to the collectibles list.</summary>
+        public async Task DeleteCollectibleAsync()
+        {
+            if (!CanDelete || _deleting)
+                return;
+
+            var user = AuthenticationState == null ? null : (await AuthenticationState).User;
+            if (!CollectibleAdmin.IsAdmin(user, Configuration))
+                return;
+
+            _deleting = true;
+            _deleteError = null;
+            bool deleted;
+            try
+            {
+                deleted = await Deleter.DeleteAsync(Collectible!.Id);
+            }
+            catch (Exception)
+            {
+                deleted = false;
+            }
+            finally
+            {
+                _deleting = false;
+            }
+
+            if (deleted)
+                Navigation.NavigateTo("/collectibles");
+            else
+                _deleteError = "The collectible could not be deleted. Please try again.";
         }
 
         private string GetCollectibleType()

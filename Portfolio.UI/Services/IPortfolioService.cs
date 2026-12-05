@@ -12,6 +12,8 @@ namespace Portfolio.UI.Services
         Task<int> AddCollectibleAsync(AddCollectibleRequest request);
         Task<bool> AddCollectibleImageAsync(int collectibleId, string url);
         Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId);
+        /// <summary>Deletes a coin with its photo records and purchase detail. Returns false if nothing was deleted.</summary>
+        Task<bool> DeleteCollectibleAsync(int collectibleId);
         Task<MarkupString> ConvertDocumentToHtmlAsync(string key);
         Task<IEnumerable<CollectibleModel>?> GetAllCollectiblesAsync();
         Task<CollectibleModel?> GetCollectibleByIdAsync(int id, CollectibleType collectibleType);

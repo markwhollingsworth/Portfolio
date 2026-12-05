@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Models;
@@ -237,5 +239,146 @@ public class ItemTests : UiTestContext
         await cut.InvokeAsync(() => cut.Instance.UploadPhotosAsync([file]));
 
         await ImageUploader.DidNotReceive().UploadAsync(Arg.Any<int>(), Arg.Any<IBrowserFile>(), Arg.Any<CancellationToken>());
+    }
+
+    private string CurrentUri => Services.GetRequiredService<NavigationManager>().Uri;
+
+    [Fact]
+    public void Delete_IsShownOnlyToTheOwner()
+    {
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+
+        var visitor = RenderItem();
+        visitor.WaitForAssertion(() => Assert.NotNull(visitor.Find("h1")));
+        Assert.Empty(visitor.FindAll("#deleteCollectible"));
+
+        SignInAsSomeoneElse();
+        var stranger = RenderItem();
+        stranger.WaitForAssertion(() => Assert.NotNull(stranger.Find("h1")));
+        Assert.Empty(stranger.FindAll("#deleteCollectible"));
+
+        SignInAsAdmin();
+        var owner = RenderItem();
+        owner.WaitForAssertion(() => Assert.NotNull(owner.Find("#deleteButton")));
+    }
+
+    [Fact]
+    public void Delete_IsNotShown_WhenTheCollectibleWasNotFound()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(Arg.Any<int>(), Arg.Any<CollectibleType>()).Returns((CollectibleModel?)null);
+
+        var cut = RenderItem();
+
+        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("h1").TextContent));
+        Assert.Empty(cut.FindAll("#deleteCollectible"));
+    }
+
+    [Fact]
+    public void Delete_IsNotShown_ForTypesOtherThanCoins()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Currency).Returns(Peace());
+
+        var cut = RenderItem(type: (int)CollectibleType.Currency);
+
+        cut.WaitForAssertion(() => Assert.Equal("1921 Peace Dollar", cut.Find("h1").TextContent));
+        Assert.Empty(cut.FindAll("#deleteCollectible"));
+    }
+
+    [Fact]
+    public void Delete_AsksForConfirmation_AndCanBeCancelled()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#deleteButton")));
+
+        cut.Find("#deleteButton").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("This can't be undone", cut.Find("#deleteCollectible").TextContent));
+        Assert.NotNull(cut.Find("#confirmDeleteButton"));
+        Deleter.DidNotReceive().DeleteAsync(Arg.Any<int>(), Arg.Any<CancellationToken>());
+
+        cut.Find("#cancelDeleteButton").Click();
+
+        Assert.NotNull(cut.Find("#deleteButton"));
+        Assert.Empty(cut.FindAll("#confirmDeleteButton"));
+        Deleter.DidNotReceive().DeleteAsync(Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void ConfirmingDelete_DeletesTheCollectible_AndReturnsToTheList()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Deleter.DeleteAsync(5, Arg.Any<CancellationToken>()).Returns(true);
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#deleteButton")));
+
+        cut.Find("#deleteButton").Click();
+        cut.WaitForElement("#confirmDeleteButton").Click();
+
+        cut.WaitForAssertion(() => Assert.EndsWith("/collectibles", CurrentUri));
+        Deleter.Received(1).DeleteAsync(5, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void FailedDelete_ShowsAnError_AndStaysOnThePage()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Deleter.DeleteAsync(5, Arg.Any<CancellationToken>()).Returns(false);
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#deleteButton")));
+
+        cut.Find("#deleteButton").Click();
+        cut.WaitForElement("#confirmDeleteButton").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("could not be deleted", cut.Find("#deleteCollectible").TextContent));
+        Assert.DoesNotContain("/collectibles", CurrentUri);
+        Assert.False(cut.Find("#confirmDeleteButton").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void DeleteErrors_AreShown_AndStayOnThePage()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Deleter.DeleteAsync(5, Arg.Any<CancellationToken>()).Returns<bool>(_ => throw new InvalidOperationException("db down"));
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#deleteButton")));
+
+        cut.Find("#deleteButton").Click();
+        cut.WaitForElement("#confirmDeleteButton").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("could not be deleted", cut.Find("#deleteCollectible").TextContent));
+        Assert.DoesNotContain("/collectibles", CurrentUri);
+    }
+
+    [Fact]
+    public async Task DeleteCollectible_RefusesUsersWhoAreNotTheOwner()
+    {
+        SignInAsSomeoneElse();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("h1")));
+
+        await cut.InvokeAsync(() => cut.Instance.DeleteCollectibleAsync());
+
+        await Deleter.DidNotReceive().DeleteAsync(Arg.Any<int>(), Arg.Any<CancellationToken>());
+        Assert.DoesNotContain("/collectibles", CurrentUri);
+    }
+
+    [Fact]
+    public async Task DeleteCollectible_RefusesSignedOutVisitors()
+    {
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("h1")));
+
+        await cut.InvokeAsync(() => cut.Instance.DeleteCollectibleAsync());
+
+        await Deleter.DidNotReceive().DeleteAsync(Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 }

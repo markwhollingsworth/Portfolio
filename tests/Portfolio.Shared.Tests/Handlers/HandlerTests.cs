@@ -161,6 +161,17 @@ public class HandlerTests
         await _collectibles.Received(1).AddImageAsync(7, "https://example.test/a.jpg");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteCollectibleHandler_DeletesTheCollectible(bool deleted)
+    {
+        _collectibles.DeleteAsync(202).Returns(deleted);
+
+        Assert.Equal(deleted, await new DeleteCollectibleHandler(_collectibles).Handle(new DeleteCollectibleCommand(202), Ct));
+        await _collectibles.Received(1).DeleteAsync(202);
+    }
+
     [Fact]
     public async Task GetCollectibleImagesHandler_ReturnsThePhotos()
     {
