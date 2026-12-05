@@ -7,6 +7,8 @@ It is the source of truth for tables, stored procedures, functions, users and ro
 ```
 dbo/Tables/             one CREATE TABLE per file
 dbo/StoredProcedures/   one CREATE PROCEDURE per file
+dbo/Views/              one CREATE VIEW per file
+Scripts/                Script.PostDeployment.sql: reference data, run after every publish
 Security/               Entra (managed identity) users, role memberships, and EXECUTE grants (Permissions.sql)
 ```
 
@@ -68,5 +70,7 @@ Copy the changed files from `extract/` into this folder, build, and commit.
 
 ## Not included
 
-- **Data.** Lookup rows (Denomination, Mint, GradingCompany, DollarType) and inventory are not scripted.
+- **Most data.** Coin lookup rows (Denomination, Mint, GradingCompany, DollarType) and inventory are not scripted.
+  The historical maps are the exception: `Scripts/Script.PostDeployment.sql` MERGEs every MapSource, MapType and Map row
+  after each publish. To add or correct a map, edit that script, keeping existing ids, because pages link to `/map/{id}`.
 - **Personal user accounts and their grants.** These are managed outside the project. A publish leaves them alone, because it never drops permissions or users that are missing from the project.

@@ -50,21 +50,6 @@ public class ConfigurationExtensionsTests
         Assert.Throws<FormatException>(() => config.GetCommandTimeout());
     }
 
-    [Fact]
-    public void GetMapDataLocation_ReturnsConfiguredValue()
-    {
-        Assert.Equal("data/maps.json", TestConfiguration.Create(mapDataLocation: "data/maps.json").GetMapDataLocation());
-    }
-
-    [Fact]
-    public void GetMapDataLocation_Throws_WhenMissing()
-    {
-        var config = TestConfiguration.Create(mapDataLocation: null);
-
-        var ex = Assert.Throws<ConfigurationErrorsException>(() => config.GetMapDataLocation());
-        Assert.Contains(Strings.MapDataLocation, ex.Message);
-    }
-
     public static TheoryData<string, Func<Microsoft.Extensions.Configuration.IConfiguration, string>, string> UrlGetters => new()
     {
         { Strings.AzureUrlKey, c => c.GetAzureUrl(), Strings.AzureFallbackUrl },

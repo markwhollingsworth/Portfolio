@@ -120,23 +120,11 @@ namespace Portfolio.UI.Services
             return denominations;
         }
 
-        public IEnumerable<MapModel>? GetFilteredMaps(IEnumerable<MapModel>? maps, string? searchText)
+        public async Task<IEnumerable<MapModel>?> SearchMapsAsync(string? searchText)
         {
-            List<MapModel>? filteredMaps = null;
-
-            if (maps != null && !string.IsNullOrWhiteSpace(searchText))
-            {
-                bool isMatchForSearchText(MapModel model)
-                {
-                    return (model.Description != null && model.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-                           (model.Year != null && model.Year.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
-                           (model.Month != null && model.Month.Contains(searchText, StringComparison.OrdinalIgnoreCase));
-                };
-
-                filteredMaps = maps.Where(isMatchForSearchText).ToList();
-            }
-
-            return filteredMaps;
+            var handler = new SearchMapsHandler(_mapDataAccess);
+            var maps = await handler.Handle(new SearchMapsQuery(searchText), new CancellationToken());
+            return maps;
         }
 
         public async Task<GradingCompanyModel?> GetGradingCompanyByIdAsync(int id)

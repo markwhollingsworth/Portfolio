@@ -1,6 +1,6 @@
 using Portfolio.Shared.Models;
 using Portfolio.UI.Pages;
-using Portfolio.UI.Services;
+
 using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Pages;
@@ -10,16 +10,17 @@ public class MapSearchTests : UiTestContext
     private static List<MapModel> Maps(int count, string year = "1956") =>
         Enumerable.Range(1, count).Select(i => new MapModel { Id = i, Year = year, Month = "June", State = "Arizona", Description = "Highway map" }).ToList();
 
-    public MapSearchTests()
-    {
-        // Use the real filter so the page and the service are exercised together.
-        Portfolio.GetFilteredMaps(Arg.Any<IEnumerable<MapModel>?>(), Arg.Any<string?>())
-            .Returns(c => new PortfolioService(null!, null!, null!, null!, null!, null!, null!).GetFilteredMaps(c.ArgAt<IEnumerable<MapModel>?>(0), c.ArgAt<string?>(1)));
-    }
-
+    /// <summary>
+    /// Stands in for dbo.SearchMaps: a case-insensitive match on year, month or description.
+    /// A null list simulates a failed database call.
+    /// </summary>
     private IRenderedComponent<MapSearch> RenderWith(List<MapModel>? maps)
     {
-        Portfolio.GetMapsAsync().Returns(maps);
+        Portfolio.SearchMapsAsync(Arg.Any<string?>()).Returns(c =>
+        {
+            var text = c.Arg<string?>() ?? "";
+            return maps?.Where(m => new[] { m.Year, m.Month, m.Description }.Any(v => v?.Contains(text, StringComparison.OrdinalIgnoreCase) == true)).ToList();
+        });
         return Render<MapSearch>();
     }
 
@@ -39,7 +40,8 @@ public class MapSearchTests : UiTestContext
 
         Assert.Contains("Search for Arizona Highway Maps", cut.Markup);
         Assert.Empty(cut.FindAll("article"));
-        Portfolio.Received(1).GetMapsAsync();
+        Portfolio.DidNotReceive().GetMapsAsync();
+        Portfolio.DidNotReceive().SearchMapsAsync(Arg.Any<string?>());
     }
 
     [Fact]
@@ -57,6 +59,28 @@ public class MapSearchTests : UiTestContext
         Assert.Contains("ADOT", article.TextContent);
         Assert.Contains("map(s) found for \"1985\"", cut.Find(".alert-info").TextContent);
         Assert.Equal("1", cut.Find(".alert-info strong").TextContent);
+    }
+
+    [Fact]
+    public void Search_QueriesTheDatabaseWithTheTypedText_OncePerSearch()
+    {
+        var cut = RenderWith(Maps(3));
+
+        Search(cut, "1956");
+
+        Portfolio.Received(1).SearchMapsAsync("1956");
+        Assert.Equal(3, cut.FindAll("article").Count);
+    }
+
+    [Fact]
+    public void ChangingPages_DoesNotQueryTheDatabaseAgain()
+    {
+        var cut = RenderWith(Maps(20));
+        Search(cut, "1956");
+
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "2").Click();
+
+        Portfolio.Received(1).SearchMapsAsync(Arg.Any<string?>());
     }
 
     [Fact]
@@ -94,13 +118,13 @@ public class MapSearchTests : UiTestContext
     }
 
     [Fact]
-    public void Search_WhenMapsFailedToLoad_ShowsPrompt()
+    public void Search_WhenTheDatabaseCallFails_ShowsNoResults()
     {
         var cut = RenderWith(null);
 
         Search(cut, "1956");
 
-        Assert.Contains("Search for Arizona Highway Maps", cut.Markup);
+        Assert.Contains("No Results Found", cut.Markup);
     }
 
     [Theory]

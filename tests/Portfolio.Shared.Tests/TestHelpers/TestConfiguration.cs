@@ -11,13 +11,11 @@ public static class TestConfiguration
     public static IConfiguration Create(
         string? connectionString = "",
         string? commandTimeout = "30",
-        string? mapDataLocation = "resources/maps.json",
         IDictionary<string, string?>? extra = null)
     {
         var values = new Dictionary<string, string?>();
         if (connectionString != null) values["ConnectionStrings:DefaultConnection"] = connectionString;
         if (commandTimeout != null) values["CommandTimeout"] = commandTimeout;
-        if (mapDataLocation != null) values["MapDataLocation"] = mapDataLocation;
         if (extra != null)
         {
             foreach (var (key, value) in extra) values[key] = value;

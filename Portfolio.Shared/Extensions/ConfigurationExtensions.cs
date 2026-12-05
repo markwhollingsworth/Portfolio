@@ -21,14 +21,6 @@ namespace Portfolio.Shared.Extensions
             return commandTimeout == null ? 30 : Convert.ToInt32(commandTimeout);
         }
 
-        public static string GetMapDataLocation(this IConfiguration configuration)
-        {
-            var location = configuration[Strings.MapDataLocation];
-            return location == null
-                ? throw new ConfigurationErrorsException($"Check {Strings.MapDataLocation} configuration setting.")
-                : location;
-        }
-
         public static string GetAzureUrl(this IConfiguration configuration)
         {
             var url = configuration[Strings.AzureUrlKey] ?? Strings.AzureFallbackUrl;

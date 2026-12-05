@@ -68,6 +68,17 @@ public partial class StoredProcedureContractTests
         Assert.Equal(expected.Order(StringComparer.OrdinalIgnoreCase), sent.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("GetMaps", new string[0])]
+    [InlineData("GetMapById", new[] { "Id" })]
+    [InlineData("SearchMaps", new[] { "SearchText" })]
+    public void MapProcedures_DeclareTheParametersMapDataAccessSends(string procedure, string[] parameters)
+    {
+        var declared = ParameterNames(ProceduresDefinedInDatabaseProject()[procedure]);
+
+        Assert.Equal(parameters.Order(StringComparer.OrdinalIgnoreCase), declared.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void ToSaveCoinParameters_MapsTheRequest()
     {

@@ -10,5 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" />
+    <!-- Reference data (maps) that runs after every publish. -->
+    <Build Remove="Scripts/Script.PostDeployment.sql" />
+    <PostDeploy Include="Scripts/Script.PostDeployment.sql" />
   </ItemGroup>
 </Project>
