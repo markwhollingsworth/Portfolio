@@ -1,0 +1,5 @@
+CREATE USER [numismatist] FOR EXTERNAL PROVIDER;
+
+
+GO
+
