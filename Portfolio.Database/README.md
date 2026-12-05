@@ -7,7 +7,7 @@ It is the source of truth for tables, stored procedures, functions, users and ro
 ```
 dbo/Tables/             one CREATE TABLE per file
 dbo/StoredProcedures/   one CREATE PROCEDURE per file
-Security/               Entra (managed identity) users and their role memberships
+Security/               Entra (managed identity) users, role memberships, and EXECUTE grants (Permissions.sql)
 ```
 
 Write every object as a `CREATE` statement. When the project is published, it works out the `ALTER`s needed to bring the database in line.
@@ -28,32 +28,40 @@ The build checks every object and its references, and writes `bin/Debug/Portfoli
 
 ## See what would change
 
+`numismatist.publish.xml` is the publish profile for the live database. It holds the target, and these settings:
+
+- Database-level settings (ANSI options, snapshot isolation, MAXDOP, Query Store) are left alone; Azure manages them.
+- Role memberships are kept exactly as listed in `Security/`.
+- Objects that exist only in the database are never dropped.
+- Publish stops before any change that would lose data.
+
 ```
-set CS="Server=tcp:numismatist.database.windows.net,1433;Database=numismatist;Authentication=Active Directory Default;Encrypt=True"
+set DACPAC=Portfolio.Database/bin/Debug/Portfolio.Database.dacpac
+set PROFILE=Portfolio.Database/numismatist.publish.xml
 
 # Summary of the changes (an XML report)
-sqlpackage /Action:DeployReport /SourceFile:Portfolio.Database/bin/Debug/Portfolio.Database.dacpac /TargetConnectionString:%CS% /OutputPath:report.xml
+sqlpackage /Action:DeployReport /SourceFile:%DACPAC% /Profile:%PROFILE% /OutputPath:report.xml
 
 # The exact T-SQL script that a publish would run (review it, or run it yourself)
-sqlpackage /Action:Script /SourceFile:Portfolio.Database/bin/Debug/Portfolio.Database.dacpac /TargetConnectionString:%CS% /OutputPath:update.sql
+sqlpackage /Action:Script /SourceFile:%DACPAC% /Profile:%PROFILE% /OutputPath:update.sql
 ```
 
 ## Deploy
 
 ```
-sqlpackage /Action:Publish /SourceFile:Portfolio.Database/bin/Debug/Portfolio.Database.dacpac /TargetConnectionString:%CS%
+sqlpackage /Action:Publish /SourceFile:%DACPAC% /Profile:%PROFILE%
 ```
 
-By default, publish never drops objects that exist in the database but not in the project, and it stops before any change that would lose data. Pass `/p:BlockOnPossibleDataLoss=false` or `/p:DropObjectsNotInSource=true` only after reviewing the script.
+Pass `/p:BlockOnPossibleDataLoss=false` or `/p:DropObjectsNotInSource=true` only after reviewing the script.
 
-The same `.dacpac` can create a fresh copy of the database. Point `/TargetConnectionString` at a new database name, for example a local SQL Server or a dev database.
+The same `.dacpac` can create a fresh copy of the database. Use `/TargetConnectionString` with a new database name, for example a local SQL Server or a dev database, instead of the profile.
 
 ## Refreshing from the live database
 
 If someone changes the database directly (for example in SSMS), pull the changes back into the project:
 
 ```
-sqlpackage /Action:Extract /SourceConnectionString:%CS% /TargetFile:extract /p:ExtractTarget=SchemaObjectType /p:IgnorePermissions=true /p:IgnoreUserLoginMappings=true
+sqlpackage /Action:Extract /SourceConnectionString:"Server=tcp:numismatist.database.windows.net,1433;Database=numismatist;Authentication=Active Directory Default;Encrypt=True" /TargetFile:extract /p:ExtractTarget=SchemaObjectType /p:IgnorePermissions=true /p:IgnoreUserLoginMappings=true
 ```
 
 Copy the changed files from `extract/` into this folder, build, and commit.
@@ -61,4 +69,4 @@ Copy the changed files from `extract/` into this folder, build, and commit.
 ## Not included
 
 - **Data.** Lookup rows (Denomination, Mint, GradingCompany, DollarType) and inventory are not scripted.
-- **Permissions (GRANTs) and personal user accounts.** These are managed outside the project.
+- **Personal user accounts and their grants.** These are managed outside the project. A publish leaves them alone, because it never drops permissions or users that are missing from the project.

@@ -12,6 +12,18 @@ namespace Portfolio.Shared.Requests.Collectibles
 
         public PurchaseDetail PurchaseDetail { get; set; } = new();
 
+        [MaxLength(250)]
+        public string? Year { get; set; }
+
+        public int? MintId { get; set; }
+
+        public int? DenominationId { get; set; }
+
+        public int? GradingCompanyId { get; set; }
+
+        [MaxLength(50)]
+        public string? Grade { get; set; }
+
         public AddCollectibleRequest()
         {
             ListPrice = 0.00M;

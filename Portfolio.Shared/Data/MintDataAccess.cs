@@ -24,7 +24,7 @@ namespace Portfolio.Shared.DataAccess
             try
             {
                 using SqlConnection connection = new(_configuration.ConnectionString);
-                mints = await connection.QueryAsync<MintModel>("dbo.GetMintMarks", null, null, _configuration.CommandTimeout, _configuration.CommandType);
+                mints = await connection.QueryAsync<MintModel>("dbo.GetMints", null, null, _configuration.CommandTimeout, _configuration.CommandType);
             }
             catch (Exception ex)
             {
