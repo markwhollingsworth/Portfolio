@@ -1,0 +1,104 @@
+using Microsoft.JSInterop;
+using Portfolio.Shared.Models;
+using Portfolio.UI.Components;
+using Portfolio.UI.Pages;
+using Portfolio.UI.Tests.TestHelpers;
+
+namespace Portfolio.UI.Tests.Pages;
+
+public class MapTests : UiTestContext
+{
+    private static MapModel Map(string? url = "https://maps.test/1956") =>
+        new() { Id = 3, Month = " June ", Year = "1956", State = "Arizona", Description = "Highway map", Url = url };
+
+    [Fact]
+    public void ShowsLoadingIndicator_WhileMapLoads()
+    {
+        Portfolio.GetMapByIdAsync(3).Returns(new TaskCompletionSource<MapModel?>().Task);
+
+        var cut = Render<Map>(p => p.Add(x => x.Id, 3));
+
+        Assert.Equal("Loading map…", cut.FindComponent<LoadingIndicator>().Instance.Text);
+    }
+
+    [Fact]
+    public void ShowsInvalidUrlMessage_WhenMapHasNoUrl()
+    {
+        Portfolio.GetMapByIdAsync(3).Returns(Map(url: " "));
+
+        var cut = Render<Map>(p => p.Add(x => x.Id, 3));
+
+        Assert.Contains("Map url is invalid.", cut.Markup);
+        Assert.Empty(cut.FindComponents<MapComponent>());
+    }
+
+    [Fact]
+    public void RendersMapComponent_ForAValidMap()
+    {
+        var map = Map();
+        Portfolio.GetMapByIdAsync(3).Returns(map);
+
+        var cut = Render<Map>(p => p.Add(x => x.Id, 3));
+
+        Assert.Same(map, cut.FindComponent<MapComponent>().Instance.Map);
+    }
+}
+
+public class MapComponentTests : UiTestContext
+{
+    private static MapModel Map(string? url = "https://maps.test/1956") =>
+        new() { Id = 3, Month = " June ", Year = "1956 ", State = "Arizona", Description = "Highway map", Url = url };
+
+    [Fact]
+    public void Heading_CombinesTrimmedMonthYearStateAndDescription()
+    {
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
+
+        Assert.Equal("June 1956 Arizona Highway map", cut.Find("h1").TextContent);
+    }
+
+    [Fact]
+    public void LoadsZoomify_WithTheMapUrl()
+    {
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
+
+        Eventually.True(() => JSInterop.Invocations.Any(i => i.Identifier == "interop.loadZoomify"));
+
+        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == "interop.loadZoomify");
+        Assert.Equal("https://maps.test/1956", call.Arguments[0]);
+        Assert.NotNull(cut.Find("h1"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void DoesNotLoadZoomify_WithoutAUrl(string? url)
+    {
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map(url)));
+
+        Assert.Empty(JSInterop.Invocations);
+        Assert.Contains("Highway map", cut.Markup);
+    }
+
+    [Fact]
+    public void RetriesZoomifyThreeTimes_ThenGivesUpWithoutThrowing()
+    {
+        JSInterop.SetupVoid("interop.loadZoomify", _ => true).SetException(new JSException("Zoomify not ready"));
+
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
+
+        Eventually.True(() => JSInterop.Invocations.Count(i => i.Identifier == "interop.loadZoomify") == 3);
+        Assert.Contains("Highway map", cut.Markup);
+    }
+
+    [Fact]
+    public void NewMapParameter_IsAccepted_AfterLoad()
+    {
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
+        Eventually.True(() => JSInterop.Invocations.Any(i => i.Identifier == "interop.loadZoomify"));
+
+        cut.Render(p => p.Add(x => x.Map, new MapModel { Id = 4, Year = "1971", Url = "https://maps.test/1971" }));
+
+        Assert.Contains("1971", cut.Find("h1").TextContent);
+    }
+}
