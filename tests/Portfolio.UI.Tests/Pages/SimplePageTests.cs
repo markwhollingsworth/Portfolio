@@ -49,6 +49,15 @@ public class MainLayoutTests : BunitContext
         Assert.Equal("page", RenderAt("/").Find("#body").TextContent);
     }
 
+    [Fact]
+    public void FooterResumeLink_OpensThePdfInANewTab()
+    {
+        var link = RenderAt("/").FindAll("footer a").Single(a => a.TextContent.Trim() == "Resume");
+
+        Assert.Equal("docs/Mark_Hollingsworth_Resume.pdf", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+    }
+
     [Theory]
     [InlineData("/", "Home")]
     [InlineData("/about", "About Me")]
