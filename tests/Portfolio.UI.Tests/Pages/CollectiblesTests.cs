@@ -78,6 +78,19 @@ public class CollectiblesTests : UiTestContext
     }
 
     [Fact]
+    public void ChangingPage_ScrollsToTop_ButFirstLoadDoesNot()
+    {
+        Returns(Page(1, 30, Coin(1)));
+        var cut = Render<CollectiblesPage>();
+        Assert.DoesNotContain(JSInterop.Invocations, i => i.Identifier == "scrollTo");
+
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "2").Click();
+
+        var scroll = Assert.Single(JSInterop.Invocations, i => i.Identifier == "scrollTo");
+        Assert.Equal(new object?[] { 0, 0 }, scroll.Arguments);
+    }
+
+    [Fact]
     public void PluginInitFailure_DoesNotBreakPaging()
     {
         JSInterop.SetupVoid("initializeAllPlugins").SetException(new JSException("plugin failed"));

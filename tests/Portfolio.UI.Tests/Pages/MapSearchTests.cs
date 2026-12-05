@@ -215,6 +215,34 @@ public class MapSearchTests : UiTestContext
         Assert.Contains("active", cut.FindAll(".pagination .page-item").Single(li => li.TextContent.Trim() == "1").ClassName);
     }
 
+    [Fact]
+    public void ChangingPage_ScrollsToTop_ButSearchingDoesNot()
+    {
+        var cut = RenderWith(Maps(20));
+        Search(cut, "1956");
+        Assert.DoesNotContain(JSInterop.Invocations, i => i.Identifier == "scrollTo");
+
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "2").Click();
+        cut.Find(".pagination button i.fa-angle-right").ParentElement!.Click();
+
+        var scrolls = JSInterop.Invocations.Where(i => i.Identifier == "scrollTo").ToList();
+        Assert.Equal(2, scrolls.Count);
+        Assert.All(scrolls, s => Assert.Equal(new object?[] { 0, 0 }, s.Arguments));
+    }
+
+    [Fact]
+    public void ScrollFailure_DoesNotBreakPaging()
+    {
+        JSInterop.SetupVoid("scrollTo", _ => true).SetException(new Microsoft.JSInterop.JSException("no window"));
+        var cut = RenderWith(Maps(20));
+        Search(cut, "1956");
+
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "2").Click();
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "3").Click();
+
+        Assert.Contains("active", cut.FindAll(".pagination .page-item").Single(li => li.TextContent.Trim() == "3").ClassName);
+    }
+
     private static string[] PageNumbers(IRenderedComponent<MapSearch> cut) =>
         cut.FindAll(".pagination a.page-link").Select(a => a.TextContent).ToArray();
 }
