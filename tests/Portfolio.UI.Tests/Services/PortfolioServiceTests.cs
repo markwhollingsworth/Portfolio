@@ -191,6 +191,17 @@ public class PortfolioServiceTests
         Assert.True(await service.AddCollectibleImageAsync(7, "https://example.test/b.jpg"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteCollectibleAsync_PassesThroughToDataAccess(bool deleted)
+    {
+        _collectibles.DeleteAsync(202).Returns(deleted);
+
+        Assert.Equal(deleted, await CreateService().DeleteCollectibleAsync(202));
+        await _collectibles.Received(1).DeleteAsync(202);
+    }
+
     [Fact]
     public async Task GetGradingCompaniesAsync_PassesThroughToDataAccess()
     {

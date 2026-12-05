@@ -48,6 +48,7 @@ builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddSingleton<ICollectibleImageStore, BlobCollectibleImageStore>();
 builder.Services.AddScoped<ICollectibleImageUploader, CollectibleImageUploader>();
+builder.Services.AddScoped<ICollectibleDeleter, CollectibleDeleter>();
 
 var app = builder.Build();
 

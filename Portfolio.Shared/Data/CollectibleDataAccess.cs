@@ -191,6 +191,25 @@ namespace Portfolio.Shared.DataAccess
         }
 
         /// <summary>
+        /// Deletes a coin with its photo records and purchase detail. Returns false if nothing was deleted,
+        /// for example because the coin doesn't exist or the database could not be reached.
+        /// </summary>
+        public async Task<bool> DeleteAsync(int collectibleId)
+        {
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var deleted = await connection.ExecuteScalarAsync<int>("dbo.DeleteCoin", new { CoinId = collectibleId }, null, _configuration.CommandTimeout, _configuration.CommandType);
+                return deleted > 0;
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error deleting collectible {CollectibleId}", collectibleId);
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Maps a request onto the parameters of dbo.SaveCoin, which inserts the coin and its purchase detail.
         /// </summary>
         public static object ToSaveCoinParameters(AddCollectibleRequest request)

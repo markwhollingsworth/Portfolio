@@ -51,6 +51,9 @@ namespace Portfolio.UI.Services
         public Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId) =>
             new GetCollectibleImagesHandler(_collectibleDataAccess).Handle(new GetCollectibleImagesQuery(collectibleId), CancellationToken.None);
 
+        public Task<bool> DeleteCollectibleAsync(int collectibleId) =>
+            new DeleteCollectibleHandler(_collectibleDataAccess).Handle(new DeleteCollectibleCommand(collectibleId), CancellationToken.None);
+
         public async Task<MarkupString> ConvertDocumentToHtmlAsync(string key)
         {
             XElement? html = null;

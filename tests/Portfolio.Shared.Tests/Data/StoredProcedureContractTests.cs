@@ -82,12 +82,34 @@ public partial class StoredProcedureContractTests
     [Theory]
     [InlineData("AddCoinImage", new[] { "CoinId", "Url" })]
     [InlineData("GetCoinImages", new[] { "CoinId" })]
+    [InlineData("DeleteCoin", new[] { "CoinId" })]
     [InlineData("GetGradingCompanies", new string[0])]
     public void ImageAndLookupProcedures_DeclareTheParametersCollectibleDataAccessSends(string procedure, string[] parameters)
     {
         var declared = ParameterNames(ProceduresDefinedInDatabaseProject()[procedure]);
 
         Assert.Equal(parameters.Order(StringComparer.OrdinalIgnoreCase), declared.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void DeleteCoin_RemovesThePurchaseDetail_InOneTransaction_AndReturnsWhetherItDeleted()
+    {
+        var sql = ProceduresDefinedInDatabaseProject()["DeleteCoin"];
+
+        // Coin photos cascade from dbo.Coin, but dbo.PurchaseDetail.CoinId has no foreign key.
+        Assert.Matches(@"DELETE\s+FROM\s+dbo\.Coin\s+WHERE\s+Id\s*=\s*@CoinId", sql);
+        Assert.Matches(@"DELETE\s+FROM\s+dbo\.PurchaseDetail\s+WHERE\s+CoinId\s*=\s*@CoinId", sql);
+        Assert.Contains("BEGIN TRANSACTION", sql);
+        Assert.Contains("SET XACT_ABORT ON", sql);
+        Assert.Contains("SELECT @Deleted AS Deleted", sql);
+    }
+
+    [Fact]
+    public void CoinImages_AreDeletedWithTheirCoin()
+    {
+        var table = File.ReadAllText(Path.Combine(RepoRoot, "Portfolio.Database", "dbo", "Tables", "CoinImage.sql"));
+
+        Assert.Matches(@"FOREIGN KEY\s*\(\[CoinId\]\)\s*REFERENCES\s*\[dbo\]\.\[Coin\]\s*\(\[Id\]\)\s*ON DELETE CASCADE", table);
     }
 
     [Fact]

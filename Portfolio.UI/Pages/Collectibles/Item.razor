@@ -91,6 +91,30 @@
                                 @(Collectible.IsForSale ? "Add to cart" : "Not For Sale")
                             </button>
                         </form>
+
+                        @if (CanDelete)
+                        {
+                            <AuthorizeView Policy="@CollectibleAdmin.PolicyName">
+                                <Authorized>
+                                    <div class="mt-4" id="deleteCollectible">
+                                        @if (!_confirmingDelete)
+                                        {
+                                            <button type="button" class="btn btn-outline-danger btn-modern text-uppercase" id="deleteButton" @onclick="StartDelete">Delete collectible</button>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-3 mb-2">Delete this collectible and its photos? This can't be undone.</p>
+                                            <button type="button" class="btn btn-danger btn-modern text-uppercase me-2" id="confirmDeleteButton" disabled="@_deleting" @onclick="DeleteCollectibleAsync">@(_deleting ? "Deleting…" : "Yes, delete it")</button>
+                                            <button type="button" class="btn btn-light btn-modern text-uppercase" id="cancelDeleteButton" disabled="@_deleting" @onclick="CancelDelete">Cancel</button>
+                                        }
+                                        @if (_deleteError != null)
+                                        {
+                                            <p class="text-2 text-color-danger mt-2 mb-0">@_deleteError</p>
+                                        }
+                                    </div>
+                                </Authorized>
+                            </AuthorizeView>
+                        }
                     </div>
                 </div>
             </div>
