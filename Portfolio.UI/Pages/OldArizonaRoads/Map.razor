@@ -7,10 +7,7 @@
 {
     <div class="container">
         <div class="row">
-            <div id="global-loader">
-                <div class="whirly-loader">
-                </div>
-            </div>
+            <LoadingIndicator Text="Loading map…" />
         </div>
     </div>
 }
@@ -26,6 +23,8 @@ else if (string.IsNullOrWhiteSpace(MapDetail.Url))
 }
 else
 {
-    <MapComponent Map="@MapDetail">
-    </MapComponent>
+    @* Wrapper div: the .NET 11 Razor compiler mis-parses a code block that starts with a component tag. *@
+    <div>
+        <MapComponent Map="@MapDetail" />
+    </div>
 }

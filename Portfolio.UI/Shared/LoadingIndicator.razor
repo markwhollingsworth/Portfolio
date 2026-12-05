@@ -1,0 +1,19 @@
+@namespace Portfolio.UI.Pages
+
+@* Porto's bounce loader; styles live in wwwroot/css/theme-elements.css. *@
+<div class="loading-indicator position-relative loading-overlay-showing" role="status">
+    <div class="loading-overlay">
+        <div class="bounce-loader">
+            <div class="bounce1"></div>
+            <div class="bounce2"></div>
+            <div class="bounce3"></div>
+        </div>
+    </div>
+    <span class="visually-hidden">@Text</span>
+</div>
+
+@code {
+    /// <summary>Text announced to screen readers while loading.</summary>
+    [Parameter]
+    public string Text { get; set; } = "Loading…";
+}
