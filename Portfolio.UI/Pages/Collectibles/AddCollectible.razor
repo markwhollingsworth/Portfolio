@@ -1,138 +1,353 @@
 ﻿@page "/collectible/add"
-@inject IPortfolioService PortfolioService
-@inject IConfiguration Configuration
-@inject IJSRuntime JS
 @namespace Portfolio.UI.Pages
 
-@if (!IsLoadingComplete)
-{
-    <div class="container">
-        <div class="row">
-            <div class="col-sm col-md col-lg col-xl">
-                <LoadingIndicator />
-            </div>
+<PageTitle>Add Collectibles</PageTitle>
+
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <ul class="breadcrumb breadcrumb-style-2 d-block text-4 mb-4">
+                <li><NavLink href="/" class="text-color-default text-color-hover-primary text-decoration-none">Home</NavLink></li>
+                <li><NavLink href="/collectibles" class="text-color-default text-color-hover-primary text-decoration-none">Collectibles</NavLink></li>
+                <li class="text-color-default">Add</li>
+            </ul>
         </div>
     </div>
-}
-else
-{
-    @if (IsAddCollectibleSuccessful)
-    {
-        <div class="container">
-            <div class="row">
-                <div class="col-sm col-md col-lg col-xl">
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <strong>
-                            Success!
-                        </strong>
-                        @AddCollectibleMessage
-                        <NavLink href="/collectibles">
-                            Return to Collectibles
-                        </NavLink>
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">
-                                &times;
-                            </span>
-                        </button>
-                    </div>
-                </div>
+</div>
+
+<div role="main" class="main shop pb-4">
+    <div class="container">
+        <div class="row align-items-center mb-3">
+            <div class="col">
+                <h1 class="text-color-dark font-weight-bold text-6 mb-0">Add Collectibles</h1>
+            </div>
+            <div class="col-auto">
+                <a href="@AccountEndpoints.SignOutUrl("/collectibles")" class="text-color-dark text-color-hover-primary text-uppercase text-decoration-none font-weight-bold text-2">Sign out</a>
             </div>
         </div>
-    }
 
-    <div class="container">
-        <div class="row">
-            <div class="col-sm col-md col-lg col-xl">
-                <div class="card border border-primary">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            Add Collectible
-                        </h5>
-                        <EditForm Model="@AddCollectibleRequest" OnValidSubmit="@SaveCollectible">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-lg-4">
-                                        <DataAnnotationsValidator />
-                                        <div class="validation">
-                                            <ValidationSummary class="alert alert-primary"  />
-                                        </div>
+        @if (_loading)
+        {
+            <LoadingIndicator Text="Loading…" />
+        }
+        else
+        {
+            <div class="tabs tabs-simple tabs-dark mb-0">
+                <ul class="nav nav-tabs justify-content-start" role="tablist">
+                    <li class="nav-item">
+                        <button type="button" role="tab" aria-selected="@(ActiveTab == Tab.Single)"
+                                class="nav-link font-weight-bold text-3 text-uppercase py-2 px-3 bg-transparent border-0 @(ActiveTab == Tab.Single ? "active" : "")"
+                                @onclick="() => SelectTab(Tab.Single)">Single item</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" role="tab" aria-selected="@(ActiveTab == Tab.Bulk)"
+                                class="nav-link font-weight-bold text-3 text-uppercase py-2 px-3 bg-transparent border-0 @(ActiveTab == Tab.Bulk ? "active" : "")"
+                                @onclick="() => SelectTab(Tab.Bulk)">Bulk import</button>
+                    </li>
+                </ul>
+            </div>
+
+            @if (ActiveTab == Tab.Single)
+            {
+                @if (_outcome != null)
+                {
+                    <div class="alert @(_outcome.Succeeded ? "alert-success" : "alert-danger") mt-4" role="status" id="saveOutcome">
+                        @_outcome.Message
+                        @if (_outcome.CollectibleId is int newId)
+                        {
+                            <NavLink href="@($"/collectible/1/{newId}")" class="alert-link ms-1">View it</NavLink>
+                        }
+                        @foreach (var photo in _outcome.Photos.Where(p => !p.Succeeded))
+                        {
+                            <div class="text-2 mt-1">@photo.FileName: @photo.Error</div>
+                        }
+                    </div>
+                }
+
+                <EditForm Model="_request" OnValidSubmit="SaveSingleAsync" class="mt-4" id="addCollectibleForm">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="alert alert-danger" />
+
+                    <div class="row">
+                        <div class="col-lg-7 mb-4 mb-lg-0">
+                            <h2 class="text-color-dark font-weight-bold text-5-5 mb-3">Details</h2>
+                            <div class="row">
+                                <div class="form-group col-12">
+                                    <label class="form-label" for="description">Description <span class="text-color-danger">*</span></label>
+                                    <InputText id="description" class="form-control h-auto py-2" @bind-Value="_request.Description" placeholder="e.g. 1921-P Morgan Dollar MS63 PCGS" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-6 col-md-4">
+                                    <label class="form-label" for="year">Year</label>
+                                    <InputText id="year" class="form-control h-auto py-2" inputmode="numeric" @bind-Value="_request.Year" />
+                                </div>
+                                <div class="form-group col-6 col-md-4">
+                                    <label class="form-label" for="quantity">Quantity <span class="text-color-danger">*</span></label>
+                                    <InputNumber id="quantity" class="form-control h-auto py-2" min="1" inputmode="numeric" @bind-Value="_request.PurchaseDetail.Quantity" />
+                                </div>
+                                <div class="form-group col-12 col-md-4">
+                                    <label class="form-label" for="grade">Grade</label>
+                                    <InputText id="grade" class="form-control h-auto py-2" placeholder="e.g. MS65 RD" @bind-Value="_request.Grade" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    <label class="form-label" for="mint">Mint</label>
+                                    <div class="custom-select-1">
+                                        <InputSelect id="mint" class="form-select form-control h-auto py-2" @bind-Value="_request.MintId">
+                                            <option value="">—</option>
+                                            @foreach (var mint in _mints)
+                                            {
+                                                <option value="@mint.Id">@mint.Name (@mint.Abbreviation)</option>
+                                            }
+                                        </InputSelect>
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <div class="row form-row align-items-center">
-                                        <div class="col col-lg-8 col-md-6 col-sm-4">
-                                            <label for="description" class="required-field">Description</label>
-                                            <input id="description" class="form-control" @bind="AddCollectibleRequest.Description" />
-                                        </div>
-                                        <div class="col col-lg-2 col-md-3 col-sm-4">
-                                            <label for="quantity" class="required-field">Quantity</label>
-                                            <input id="quantity" type="number" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.Quantity" onkeypress="return (event.charCode != 8 && event.charCode == 0 || (event.charCode >= 48 && event.charCode <= 57))" />
-                                        </div>
-                                        <div class="col col-lg-2 col-md-3 col-sm-4">
-                                            <label for="purchaseDate">Purchase Date</label>
-                                            <input id="purchaseDate" data-provide="datepicker" class="datepicker form-control" @bind="AddCollectibleRequest.PurchaseDetail.Date" />
-                                        </div>
+                                <div class="form-group col-md-4">
+                                    <label class="form-label" for="denomination">Denomination</label>
+                                    <div class="custom-select-1">
+                                        <InputSelect id="denomination" class="form-select form-control h-auto py-2" @bind-Value="_request.DenominationId">
+                                            <option value="">—</option>
+                                            @foreach (var denomination in _denominations)
+                                            {
+                                                <option value="@denomination.Id">@denomination.Description</option>
+                                            }
+                                        </InputSelect>
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <div class="row form-row align-items-center">
-                                        <div class="col">
-                                            <label class="sr-only" for="subtotal">Purchase Subtotal</label>
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <div class="input-group-text">$</div>
-                                                </div>
-                                                <input id="subtotal" type="number" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.Subtotal" onkeypress="/^\d+(?:\.\d{0,2})$/.test(e) ?  : 0.00" />
-                                            </div>
-                                        </div>
-                                        <div class="col">
-                                            <label class="sr-only" for="shippingCost">Purchase Shipping Cost</label>
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <div class="input-group-text">$</div>
-                                                </div>
-                                                <input id="shippingCost" type="number" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.Shipping" />
-                                            </div>
-                                        </div>
-                                        <div class="col">
-                                            <label class="sr-only" for="tax">Purchase Tax</label>
-                                            <div class="input-group">
-                                                <div class="input-group-prepend">
-                                                    <div class="input-group-text">$</div>
-                                                </div>
-                                                <input id="tax" type="number" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.Tax" />
-                                            </div>
-                                        </div>
+                                <div class="form-group col-md-4">
+                                    <label class="form-label" for="gradingCompany">Grading company</label>
+                                    <div class="custom-select-1">
+                                        <InputSelect id="gradingCompany" class="form-select form-control h-auto py-2" @bind-Value="_request.GradingCompanyId">
+                                            <option value="">—</option>
+                                            @foreach (var grader in _gradingCompanies)
+                                            {
+                                                <option value="@grader.Id">@grader.Abbreviation</option>
+                                            }
+                                        </InputSelect>
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <div class="row form-row align-items-center">
-                                        <div class="col col-lg-5 col-md-6 col-sm-4">
-                                            <label class="sr-only" for="sellerName">Seller Name</label>
-                                            <div class="input-group">
-                                                <input id="sellerName" type="text" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.SellerName" />
-                                            </div>
-                                        </div>
-                                        <div class="col col-lg-7 col-md-6 col-sm-4">
-                                            <label class="sr-only" for="sellerAddress">Seller Address</label>
-                                            <div class="input-group">
-                                                <input id="sellerAddress" type="text" class="form-control" @bind="AddCollectibleRequest.PurchaseDetail.SellerAddress" />
-                                            </div>
-                                        </div>
+                            </div>
+
+                            <h2 class="text-color-dark font-weight-bold text-5-5 mt-3 mb-3">Purchase</h2>
+                            <div class="row">
+                                <div class="form-group col-12 col-md-6">
+                                    <label class="form-label" for="purchaseDate">Purchase date</label>
+                                    <InputText id="purchaseDate" type="date" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.Date" />
+                                </div>
+                                <div class="form-group col-12 col-md-6">
+                                    <label class="form-label" for="subtotal">Price paid</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <InputNumber id="subtotal" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Subtotal" />
                                     </div>
                                 </div>
                             </div>
                             <div class="row">
-                                <div class=" col col-sm col-md col-lg col-xl">
-                                    <button class="btn btn-primary" type="submit">
-                                        Save
+                                <div class="form-group col-6">
+                                    <label class="form-label" for="shipping">Shipping</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <InputNumber id="shipping" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Shipping" />
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="form-label" for="tax">Tax</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <InputNumber id="tax" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Tax" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-12 col-md-5">
+                                    <label class="form-label" for="sellerName">Seller</label>
+                                    <InputText id="sellerName" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.SellerName" />
+                                </div>
+                                <div class="form-group col-12 col-md-7">
+                                    <label class="form-label" for="sellerAddress">Seller address</label>
+                                    <InputText id="sellerAddress" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.SellerAddress" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="card border-width-3 border-radius-0 border-color-hover-dark">
+                                <div class="card-body">
+                                    <h4 class="font-weight-bold text-uppercase text-4 mb-3">Listing</h4>
+                                    <div class="form-check form-switch mb-3">
+                                        <InputCheckbox id="isForSale" class="form-check-input" role="switch" @bind-Value="_request.IsForSale" />
+                                        <label class="form-check-label text-color-dark" for="isForSale">For sale</label>
+                                        <small class="d-block text-muted">Items not for sale show in the collection without Add to Cart.</small>
+                                    </div>
+                                    @if (_request.IsForSale)
+                                    {
+                                        <div class="form-group">
+                                            <label class="form-label" for="listPrice">List price</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <InputNumber id="listPrice" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.ListPrice" />
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <PhotoPicker @ref="_photoPicker" InputId="photos" Disabled="_saving" OnChange="PhotosChosen" />
+
+                                    <button type="submit" class="btn btn-dark btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-3 py-3 mt-2" disabled="@_saving">
+                                        @(_saving ? "Saving…" : "Save collectible")
                                     </button>
                                 </div>
                             </div>
-                        </EditForm>
+                        </div>
+                    </div>
+                </EditForm>
+            }
+            else
+            {
+                <div class="row mt-4">
+                    <div class="col-lg-7 mb-4 mb-lg-0">
+                        <div class="form-group">
+                            <label class="form-label text-color-dark" for="bulkText">Paste your inventory, one item per line</label>
+                            <textarea id="bulkText" class="form-control h-auto py-2 text-3" rows="10" spellcheck="false"
+                                      placeholder="2 - 2024-S Morgan Dollar w/packaging/coa&#10;1 - 1922-P Peace Dollar NGC MS64"
+                                      @bind="_bulkText" @bind:event="oninput"></textarea>
+                            <small class="form-text text-muted">Each line is a quantity, a dash, then the description. The year, mint, denomination, grading company and grade are read from the description.</small>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card border-width-3 border-radius-0 border-color-hover-dark">
+                            <div class="card-body">
+                                <h4 class="font-weight-bold text-uppercase text-4 mb-3">Import</h4>
+                                <div class="form-check form-switch mb-3">
+                                    <input id="bulkForSale" class="form-check-input" type="checkbox" role="switch" @bind="_bulkForSale" disabled="@_bulkSaving" />
+                                    <label class="form-check-label text-color-dark" for="bulkForSale">Mark these as for sale</label>
+                                </div>
+                                <button type="button" id="previewButton" class="btn btn-light btn-modern w-100 text-color-dark bg-color-grey text-uppercase rounded-0 font-weight-bold text-3 py-3 mb-2"
+                                        disabled="@(string.IsNullOrWhiteSpace(_bulkText) || _bulkSaving)" @onclick="PreviewBulkAsync">Preview</button>
+                                @if (_preview != null)
+                                {
+                                    <button type="button" id="saveBulkButton" class="btn btn-dark btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-3 py-3"
+                                            disabled="@(IncludedCount == 0 || _bulkSaving)" @onclick="SaveBulkAsync">
+                                        @(_bulkSaving ? $"Saved {_bulkProcessed} of {_bulkTotal}…" : $"Save {IncludedCount} {(IncludedCount == 1 ? "item" : "items")}")
+                                    </button>
+                                }
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
+
+                @if (_bulkDone)
+                {
+                    <div class="alert @(_bulkFailures.Count == 0 ? "alert-success" : "alert-warning") mt-4" role="status" id="bulkOutcome">
+                        Saved @_bulkSaved @(_bulkSaved == 1 ? "item" : "items").
+                        @if (_bulkFailures.Count > 0)
+                        {
+                            <span>@_bulkFailures.Count could not be saved and are still ticked below, so you can try again:</span>
+                            <ul class="mb-0 mt-1">
+                                @foreach (var failure in _bulkFailures)
+                                {
+                                    <li>@failure</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
+
+                @if (_preview != null)
+                {
+                    <p class="mt-4 mb-2 text-color-dark" id="previewSummary">
+                        @IncludedCount ready to save
+                        @if (_preview.Count(r => r.AlreadyInInventory) is > 0 and var dupes)
+                        {
+                            <span>· @dupes already in inventory (unticked)</span>
+                        }
+                        @if (_preview.Count(r => !r.Line.IsValid) is > 0 and var bad)
+                        {
+                            <span class="text-color-danger">· @bad couldn't be read</span>
+                        }
+                    </p>
+
+                    @* Wide screens: a table. *@
+                    <div class="table-responsive d-none d-md-block">
+                        <table class="shop_table cart w-100 text-2" id="previewTable">
+                            <thead>
+                                <tr class="text-color-dark">
+                                    <th class="text-uppercase">Add</th>
+                                    <th class="text-uppercase">Qty</th>
+                                    <th class="text-uppercase">Description</th>
+                                    <th class="text-uppercase">Year</th>
+                                    <th class="text-uppercase">Mint</th>
+                                    <th class="text-uppercase">Denomination</th>
+                                    <th class="text-uppercase">Grader</th>
+                                    <th class="text-uppercase">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in _preview)
+                                {
+                                    <tr @key="row" class="@(row.Line.IsValid ? "" : "text-color-danger")">
+                                        <td><input type="checkbox" class="form-check-input" aria-label="Add line @row.Line.LineNumber" @bind="row.Include" disabled="@(!row.Line.IsValid || _bulkSaving)" /></td>
+                                        @if (row.Line.IsValid)
+                                        {
+                                            <td>@row.Line.Quantity</td>
+                                            <td>
+                                                @row.Line.Description
+                                                @if (row.AlreadyInInventory)
+                                                {
+                                                    <span class="badge text-bg-warning ms-1">Already in inventory</span>
+                                                }
+                                            </td>
+                                            <td>@(string.IsNullOrEmpty(row.Line.Year) ? "—" : row.Line.Year)</td>
+                                            <td>@MintName(row.Line.MintId)</td>
+                                            <td>@DenominationName(row.Line.DenominationId)</td>
+                                            <td>@GraderName(row.Line.GradingCompanyId)</td>
+                                            <td>@(row.Line.Grade ?? "—")</td>
+                                        }
+                                        else
+                                        {
+                                            <td colspan="7">Line @row.Line.LineNumber: @row.Line.Error <span class="text-muted">“@row.Line.Text”</span></td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @* Phones: one card per line. *@
+                    <div class="d-md-none" id="previewCards">
+                        @foreach (var row in _preview)
+                        {
+                            <div @key="row" class="card border-radius-0 mb-2 @(row.Line.IsValid ? "" : "border-danger")">
+                                <div class="card-body p-3">
+                                    @if (row.Line.IsValid)
+                                    {
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id="@($"include{row.Line.LineNumber}")" @bind="row.Include" disabled="@_bulkSaving" />
+                                            <label class="form-check-label text-color-dark font-weight-semibold" for="@($"include{row.Line.LineNumber}")">@row.Line.Quantity × @row.Line.Description</label>
+                                        </div>
+                                        @if (row.AlreadyInInventory)
+                                        {
+                                            <span class="badge text-bg-warning mt-1">Already in inventory</span>
+                                        }
+                                        <div class="text-1 text-muted mt-1">
+                                            @(string.IsNullOrEmpty(row.Line.Year) ? "No year" : row.Line.Year) ·
+                                            Mint @MintName(row.Line.MintId) ·
+                                            @DenominationName(row.Line.DenominationId) ·
+                                            @GraderName(row.Line.GradingCompanyId) @(row.Line.Grade ?? "")
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-color-danger text-2">Line @row.Line.LineNumber: @row.Line.Error</div>
+                                        <div class="text-1 text-muted">“@row.Line.Text”</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        }
     </div>
-}
+</div>

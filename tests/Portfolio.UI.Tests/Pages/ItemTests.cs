@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Models;
 using Portfolio.Shared.Models.Collectibles;
 using Portfolio.UI.Pages;
+using Portfolio.UI.Services.Images;
 using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Pages;
@@ -131,5 +133,109 @@ public class ItemTests : UiTestContext
         // OnParametersSetAsync swallows its failure; OnAfterRenderAsync retries three times, then rethrows.
         Assert.Throws<JSException>(() => cut.WaitForState(() => false, TimeSpan.FromSeconds(5)));
         Assert.Equal(4, JSInterop.Invocations.Count(i => i.Identifier == "initializeGallery"));
+    }
+
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
+
+    [Theory]
+    [InlineData(true, "QUANTITY AVAILABLE")]
+    [InlineData(false, "IN STOCK")]
+    public void StockLabel_DependsOnWhetherTheItemIsForSale(bool isForSale, string label)
+    {
+        var coin = Peace();
+        coin.IsForSale = isForSale;
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(coin);
+
+        var cut = RenderItem();
+
+        cut.WaitForAssertion(() => Assert.Equal($"{label}: 3", cut.Find("ul.list li").TextContent.Trim()));
+    }
+
+    [Fact]
+    public void WithoutPhotos_ShowsThePlaceholder()
+    {
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Portfolio.GetCollectibleImagesAsync(5).Returns(new List<string>());
+
+        var cut = RenderItem();
+
+        cut.WaitForAssertion(() => Assert.Equal("img/no-image.svg", cut.Find("#collectibleGallery img").GetAttribute("src")));
+    }
+
+    [Fact]
+    public void ShowsTheFirstPhoto_AndThumbnailsSwitchIt()
+    {
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Portfolio.GetCollectibleImagesAsync(5).Returns(new List<string> { "https://example.test/front.jpg", "https://example.test/back.jpg" });
+
+        var cut = RenderItem();
+
+        cut.WaitForAssertion(() => Assert.Equal("https://example.test/front.jpg", cut.Find("#mainImage").GetAttribute("src")));
+        Assert.Equal("https://example.test/front.jpg", cut.Find("#collectibleGallery a").GetAttribute("href"));
+
+        cut.FindAll("#collectibleGallery button")[1].Click();
+
+        Assert.Equal("https://example.test/back.jpg", cut.Find("#mainImage").GetAttribute("src"));
+    }
+
+    [Fact]
+    public void AddPhotos_IsShownOnlyToTheOwner()
+    {
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+
+        var visitor = RenderItem();
+        visitor.WaitForAssertion(() => Assert.NotNull(visitor.Find("h1")));
+        Assert.Empty(visitor.FindAll("#addPhotos"));
+
+        SignInAsAdmin();
+        var owner = RenderItem();
+        owner.WaitForAssertion(() => Assert.NotNull(owner.Find("#addPhotos")));
+    }
+
+    [Fact]
+    public void UploadedPhotos_AreAddedToTheGallery()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        Portfolio.GetCollectibleImagesAsync(5).Returns(new List<string>());
+        ImageUploader.UploadAsync(5, Arg.Any<IBrowserFile>(), Arg.Any<CancellationToken>())
+            .Returns(new ImageUploadResult("front.jpg", "https://example.test/new.jpg", null));
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#addPhotos")));
+
+        cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(Jpeg, "front.jpg", contentType: "image/jpeg"));
+
+        cut.WaitForAssertion(() => Assert.Equal("https://example.test/new.jpg", cut.Find("#mainImage").GetAttribute("src")));
+        ImageUploader.Received(1).UploadAsync(5, Arg.Is<IBrowserFile>(f => f.Name == "front.jpg"), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void FailedUploads_AreListed()
+    {
+        SignInAsAdmin();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        ImageUploader.UploadAsync(5, Arg.Any<IBrowserFile>(), Arg.Any<CancellationToken>())
+            .Returns(new ImageUploadResult("front.jpg", null, "The photo could not be saved to storage."));
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#addPhotos")));
+
+        cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(Jpeg, "front.jpg", contentType: "image/jpeg"));
+
+        cut.WaitForAssertion(() => Assert.Contains("front.jpg: The photo could not be saved to storage.", cut.Find("#addPhotos").TextContent));
+        Assert.Equal("img/no-image.svg", cut.Find("#collectibleGallery img").GetAttribute("src"));
+    }
+
+    [Fact]
+    public async Task UploadPhotos_RefusesUsersWhoAreNotTheOwner()
+    {
+        SignInAsSomeoneElse();
+        Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
+        var cut = RenderItem();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("h1")));
+        var file = Substitute.For<IBrowserFile>();
+
+        await cut.InvokeAsync(() => cut.Instance.UploadPhotosAsync([file]));
+
+        await ImageUploader.DidNotReceive().UploadAsync(Arg.Any<int>(), Arg.Any<IBrowserFile>(), Arg.Any<CancellationToken>());
     }
 }

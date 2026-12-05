@@ -79,6 +79,33 @@ public partial class StoredProcedureContractTests
         Assert.Equal(parameters.Order(StringComparer.OrdinalIgnoreCase), declared.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("AddCoinImage", new[] { "CoinId", "Url" })]
+    [InlineData("GetCoinImages", new[] { "CoinId" })]
+    [InlineData("GetGradingCompanies", new string[0])]
+    public void ImageAndLookupProcedures_DeclareTheParametersCollectibleDataAccessSends(string procedure, string[] parameters)
+    {
+        var declared = ParameterNames(ProceduresDefinedInDatabaseProject()[procedure]);
+
+        Assert.Equal(parameters.Order(StringComparer.OrdinalIgnoreCase), declared.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SaveCoin_ReturnsTheNewCoinsId()
+    {
+        Assert.Contains("SELECT @NewCoinId AS Id", ProceduresDefinedInDatabaseProject()["SaveCoin"]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ToSaveCoinParameters_SendsWhetherTheItemIsForSale(bool isForSale)
+    {
+        var p = Values(CollectibleDataAccess.ToSaveCoinParameters(new AddCollectibleRequest { Description = "x", IsForSale = isForSale }));
+
+        Assert.Equal(isForSale, p["IsForSale"]);
+    }
+
     [Fact]
     public void ToSaveCoinParameters_MapsTheRequest()
     {

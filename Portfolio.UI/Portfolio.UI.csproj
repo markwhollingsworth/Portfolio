@@ -30,6 +30,9 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AspNetCore.SassCompiler" Version="1.108.1" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
+    <PackageReference Include="Microsoft.Identity.Web" Version="4.18.0" />
     <PackageReference Include="OpenXmlPowerTools" Version="4.5.3.2" />
   </ItemGroup>
   <ItemGroup>

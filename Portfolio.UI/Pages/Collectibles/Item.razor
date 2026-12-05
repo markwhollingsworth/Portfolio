@@ -16,10 +16,52 @@
         {
             <div class="row">
                 <div class="col-md-5 mb-5 mb-md-0">
-                    <div class="collectible-image">
-                        <div class="mb-3">
-                            <img alt="No image available" class="img-fluid" src="img/no-image.svg">
-                        </div>
+                    <div class="collectible-image" id="collectibleGallery">
+                        @if (Images.Count == 0)
+                        {
+                            <div class="mb-3">
+                                <img alt="No image available" class="img-fluid" src="img/no-image.svg">
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <a href="@SelectedImage" target="_blank" rel="noopener" title="Open full size">
+                                    <img alt="@Collectible.Description" class="img-fluid w-100" id="mainImage" src="@SelectedImage">
+                                </a>
+                            </div>
+                            @if (Images.Count > 1)
+                            {
+                                <div class="row g-2">
+                                    @foreach (var image in Images)
+                                    {
+                                        <div class="col-3" @key="image">
+                                            <button type="button" class="p-0 border-0 bg-transparent w-100" title="Show this photo" @onclick="() => SelectedImage = image">
+                                                <img alt="" class="img-fluid img-thumbnail w-100 @(image == SelectedImage ? "border-primary" : "")" src="@image" loading="lazy">
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+
+                        <AuthorizeView Policy="@CollectibleAdmin.PolicyName">
+                            <Authorized>
+                                <div class="card border-width-3 border-radius-0 mt-3" id="addPhotos">
+                                    <div class="card-body p-3">
+                                        <PhotoPicker @ref="_photoPicker" Label="Add photos" InputId="addPhotosInput" Disabled="_uploading" OnChange="UploadPhotosAsync" />
+                                        @if (_uploading)
+                                        {
+                                            <p class="text-2 mb-0">Uploading…</p>
+                                        }
+                                        @foreach (var failure in _uploadFailures)
+                                        {
+                                            <p class="text-2 text-color-danger mb-0">@failure.FileName: @failure.Error</p>
+                                        }
+                                    </div>
+                                </div>
+                            </Authorized>
+                        </AuthorizeView>
                     </div>
                 </div>
                 <div class="col-md-7">
@@ -35,7 +77,7 @@
                         </p>
                         <p class="text-3-5 mb-3">@Collectible.Description</p>
                         <ul class="list list-unstyled text-2">
-                            <li class="mb-0">QUANTITY AVAILABLE: <strong class="text-color-dark">@Collectible.Quantity</strong></li>
+                            <li class="mb-0">@(Collectible.IsForSale ? "QUANTITY AVAILABLE" : "IN STOCK"): <strong class="text-color-dark">@Collectible.Quantity</strong></li>
                         </ul>
                         <form enctype="multipart/form-data" method="post" class="cart" action="shop-cart.html">
                             <div class="quantity quantity-lg">

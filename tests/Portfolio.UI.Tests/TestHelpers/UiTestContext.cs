@@ -1,6 +1,10 @@
+using Bunit.TestDoubles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Security.Claims;
+using Portfolio.UI.Security;
 using Portfolio.UI.Services;
+using Portfolio.UI.Services.Images;
 
 namespace Portfolio.UI.Tests.TestHelpers;
 
@@ -19,9 +23,32 @@ public abstract class UiTestContext : BunitContext
         DefaultWaitTimeout = TimeSpan.FromSeconds(10);
     }
 
+    protected const string TenantId = "11111111-1111-1111-1111-111111111111";
+    protected const string AdminObjectId = "22222222-2222-2222-2222-222222222222";
+
+    /// <summary>Signed out unless a test calls <see cref="SignInAsAdmin"/> or <see cref="SignInAsSomeoneElse"/>.</summary>
+    protected BunitAuthorizationContext Auth { get; }
+
+    protected ICollectibleImageUploader ImageUploader { get; } = Substitute.For<ICollectibleImageUploader>();
+
+    protected void SignInAsAdmin() => SignInAs(AdminObjectId, CollectibleAdmin.PolicyName);
+
+    protected void SignInAsSomeoneElse() => SignInAs("33333333-3333-3333-3333-333333333333");
+
+    private void SignInAs(string objectId, params string[] policies)
+    {
+        Auth.SetAuthorized("Test user");
+        Auth.SetClaims(new Claim("tid", TenantId), new Claim("oid", objectId));
+        Auth.SetPolicies(policies);
+    }
+
     protected UiTestContext()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
+        Auth = AddAuthorization();
+        Settings["EntraSignIn:TenantId"] = TenantId;
+        Settings["CollectibleAdmin:ObjectIds"] = AdminObjectId;
+        Services.AddSingleton(ImageUploader);
         Services.AddSingleton(Portfolio);
         Services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection(Settings).Build());
     }

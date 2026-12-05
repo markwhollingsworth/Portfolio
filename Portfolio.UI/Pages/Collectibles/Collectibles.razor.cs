@@ -198,11 +198,9 @@ namespace Portfolio.UI.Pages.Collectibles
             }
         }
 
-        private string GetProductImage(int itemId)
-        {
-            // No per-item images yet; show a neutral placeholder instead of a stock coin photo.
-            return "img/no-image.svg";
-        }
+        /// <summary>The item's first photo, or a neutral placeholder when it has none.</summary>
+        private static string GetProductImage(CollectibleModel collectible) =>
+            string.IsNullOrWhiteSpace(collectible.ImageUrl) ? "img/no-image.svg" : collectible.ImageUrl;
 
         private void AddToCart(int itemId)
         {

@@ -178,4 +178,25 @@ public class PortfolioServiceTests
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Content) });
         }
     }
+
+    [Fact]
+    public async Task CollectibleImages_PassThroughToDataAccess()
+    {
+        IReadOnlyList<string> images = ["https://example.test/a.jpg"];
+        _collectibles.GetImagesAsync(7).Returns(images);
+        _collectibles.AddImageAsync(7, "https://example.test/b.jpg").Returns(true);
+        var service = CreateService();
+
+        Assert.Same(images, await service.GetCollectibleImagesAsync(7));
+        Assert.True(await service.AddCollectibleImageAsync(7, "https://example.test/b.jpg"));
+    }
+
+    [Fact]
+    public async Task GetGradingCompaniesAsync_PassesThroughToDataAccess()
+    {
+        var all = new[] { new GradingCompanyModel { Id = 1, Abbreviation = "NGC" } };
+        _gradingCompanies.GetGradingCompaniesAsync().Returns(all);
+
+        Assert.Same(all, await CreateService().GetGradingCompaniesAsync());
+    }
 }

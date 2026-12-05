@@ -1,8 +1,12 @@
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.Identity.Web;
 using Portfolio.Shared.DataAccess;
 using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Interfaces.Collectibles;
+using Portfolio.UI.Security;
 using Portfolio.UI.Services;
+using Portfolio.UI.Services.Images;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +36,16 @@ builder.Services.AddSingleton<IGradingCompanyDataAccess, GradingCompanyDataAcces
 builder.Services.AddSingleton<IPortfolioService, PortfolioService>();
 builder.Services.AddSingleton<HttpClient>();
 
+// Sign-in through Microsoft Entra, used only to add collectibles. The client secret comes from the
+// EntraSignIn__ClientSecret app setting (or user secrets locally), never from appsettings.json.
+builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("EntraSignIn"));
+builder.Services.AddAuthorization(options => CollectibleAdmin.AddPolicy(options, builder.Configuration));
+builder.Services.AddCascadingAuthenticationState();
+
+builder.Services.AddSingleton<ICollectibleImageStore, BlobCollectibleImageStore>();
+builder.Services.AddScoped<ICollectibleImageUploader, CollectibleImageUploader>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -52,5 +66,6 @@ app.MapBlazorHub(options =>
     options.Transports = HttpTransportType.WebSockets | HttpTransportType.LongPolling;
 });
 app.MapControllers();
+app.MapAccountEndpoints();
 app.MapFallbackToPage("/_Host");
 app.Run();

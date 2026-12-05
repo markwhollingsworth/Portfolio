@@ -8,7 +8,10 @@ namespace Portfolio.UI.Services
 {
     public interface IPortfolioService
     {
+        /// <summary>Saves a collectible. Returns its new id, or 0 if it was not saved.</summary>
         Task<int> AddCollectibleAsync(AddCollectibleRequest request);
+        Task<bool> AddCollectibleImageAsync(int collectibleId, string url);
+        Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId);
         Task<MarkupString> ConvertDocumentToHtmlAsync(string key);
         Task<IEnumerable<CollectibleModel>?> GetAllCollectiblesAsync();
         Task<CollectibleModel?> GetCollectibleByIdAsync(int id, CollectibleType collectibleType);
@@ -17,6 +20,7 @@ namespace Portfolio.UI.Services
         Task<IEnumerable<DenominationModel>?> GetDenominationsAsync();
         Task<IEnumerable<MapModel>?> SearchMapsAsync(string? searchText);
         Task<GradingCompanyModel?> GetGradingCompanyByIdAsync(int id);
+        Task<IEnumerable<GradingCompanyModel>?> GetGradingCompaniesAsync();
         Task<MapModel?> GetMapByIdAsync(int id);
         Task<IEnumerable<MapModel>?> GetMapsAsync();
         Task<MintModel?> GetMintByIdAsync(int id);

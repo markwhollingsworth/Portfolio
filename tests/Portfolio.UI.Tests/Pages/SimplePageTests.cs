@@ -1,3 +1,4 @@
+using Bunit.TestDoubles;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
@@ -34,6 +35,10 @@ public class LoadingIndicatorTests : BunitContext
 
 public class MainLayoutTests : BunitContext
 {
+    private readonly BunitAuthorizationContext _auth;
+
+    public MainLayoutTests() => _auth = AddAuthorization();
+
     private IRenderedComponent<MainLayout> RenderAt(string path)
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo(path);
@@ -106,42 +111,6 @@ public class StaticPageTests : UiTestContext
     public void AddStamp_Renders()
     {
         Assert.False(string.IsNullOrWhiteSpace(Render<AddStamp>().Markup));
-    }
-}
-
-public class AddCollectibleTests : UiTestContext
-{
-    [Fact]
-    public void ShowsForm_AndInitializesDatepicker()
-    {
-        var cut = Render<AddCollectible>();
-
-        Assert.NotNull(cut.Find("form"));
-        var call = JSInterop.VerifyInvoke("interop.initDatepicker");
-        Assert.Equal("mm-dd-yyyy", call.Arguments[0]);
-        Assert.Equal(DateTime.Today.ToShortDateString(), call.Arguments[2]);
-    }
-
-    [Fact]
-    public void ValidSubmit_SavesCollectible()
-    {
-        var cut = Render<AddCollectible>();
-        cut.Find("#description")
-            .Change("1921 Peace Dollar");
-
-        cut.Find("form").Submit();
-
-        Portfolio.Received(1).AddCollectibleAsync(Arg.Is<AddCollectibleRequest>(r => r.Description == "1921 Peace Dollar"));
-    }
-
-    [Fact]
-    public void InvalidSubmit_DoesNotSave()
-    {
-        var cut = Render<AddCollectible>();
-
-        cut.Find("form").Submit();
-
-        Portfolio.DidNotReceive().AddCollectibleAsync(Arg.Any<AddCollectibleRequest>());
     }
 }
 

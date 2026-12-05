@@ -24,6 +24,9 @@ namespace Portfolio.Shared.Requests.Collectibles
         [MaxLength(50)]
         public string? Grade { get; set; }
 
+        /// <summary>Whether the collectible is offered for sale. Items in the personal collection are not.</summary>
+        public bool IsForSale { get; set; }
+
         public AddCollectibleRequest()
         {
             ListPrice = 0.00M;

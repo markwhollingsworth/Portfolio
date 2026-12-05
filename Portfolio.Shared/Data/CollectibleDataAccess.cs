@@ -130,10 +130,10 @@ namespace Portfolio.Shared.DataAccess
         /// Saves a collectible to the database.
         /// </summary>
         /// <param name="request">The request containing details about the collectible to save.</param>
-        /// <returns>Returns the number of rows affected.</returns>
+        /// <returns>Returns the new collectible's id, or 0 if it was not saved.</returns>
         public async Task<int> SaveCollectibleAsync(AddCollectibleRequest request)
         {
-            var rowsAffected = 0;
+            var newId = 0;
 
             if (request == null)
             {
@@ -144,7 +144,7 @@ namespace Portfolio.Shared.DataAccess
                 try
                 {
                     using SqlConnection connection = new(_configuration.ConnectionString);
-                    rowsAffected = await connection.ExecuteAsync("dbo.SaveCoin", ToSaveCoinParameters(request), null, _configuration.CommandTimeout, _configuration.CommandType);
+                    newId = await connection.ExecuteScalarAsync<int>("dbo.SaveCoin", ToSaveCoinParameters(request), null, _configuration.CommandTimeout, _configuration.CommandType);
                 }
                 catch (Exception ex)
                 {
@@ -152,7 +152,42 @@ namespace Portfolio.Shared.DataAccess
                 }
             }
 
-            return rowsAffected;
+            return newId;
+        }
+
+        /// <summary>
+        /// Records a photo of a coin. Returns false if it was not saved, for example because the coin doesn't exist.
+        /// </summary>
+        public async Task<bool> AddImageAsync(int collectibleId, string url)
+        {
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var imageId = await connection.ExecuteScalarAsync<int>("dbo.AddCoinImage", new { CoinId = collectibleId, Url = url }, null, _configuration.CommandTimeout, _configuration.CommandType);
+                return imageId > 0;
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error saving image for collectible {CollectibleId}", collectibleId);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Gets the photo URLs of a coin, in the order they were added. Returns an empty list on failure.
+        /// </summary>
+        public async Task<IReadOnlyList<string>> GetImagesAsync(int collectibleId)
+        {
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                return (await connection.QueryAsync<string>("dbo.GetCoinImages", new { CoinId = collectibleId }, null, _configuration.CommandTimeout, _configuration.CommandType)).ToList();
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error retrieving images for collectible {CollectibleId}", collectibleId);
+                return [];
+            }
         }
 
         /// <summary>
@@ -179,6 +214,7 @@ namespace Portfolio.Shared.DataAccess
                 request.DenominationId,
                 request.GradingCompanyId,
                 request.Grade,
+                request.IsForSale,
             };
         }
     }

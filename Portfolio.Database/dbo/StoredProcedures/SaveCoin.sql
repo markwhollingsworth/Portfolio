@@ -1,7 +1,7 @@
 -- =============================================
 -- Author:      Mark Hollingsworth
 -- Create Date: 1/24/23
--- Description: Saves a coin 
+-- Description: Saves a coin and its purchase detail, and returns the new coin's id.
 -- =============================================
 CREATE PROCEDURE [dbo].[SaveCoin]
 (
@@ -19,11 +19,12 @@ CREATE PROCEDURE [dbo].[SaveCoin]
     @MintId INT = NULL,
     @DenominationId INT = NULL,
     @GradingCompanyId INT = NULL,
-    @Grade VARCHAR(50) = NULL
+    @Grade VARCHAR(50) = NULL,
+    @IsForSale BIT = 0
 )
 AS
 BEGIN
-
+    SET NOCOUNT ON;
 
     INSERT INTO dbo.Coin([Year], 
                          [ListPrice], 
@@ -32,7 +33,8 @@ BEGIN
                          [DenominationId], 
                          [MintId],
                          [GradingCompanyId],
-                         [Grade])
+                         [Grade],
+                         [IsForSale])
 	VALUES(@Year, 
            @ListPrice, 
            @Description, 
@@ -40,7 +42,8 @@ BEGIN
            @DenominationId, 
            @MintId,
            @GradingCompanyId,
-           @Grade);
+           @Grade,
+           @IsForSale);
 
     DECLARE @NewCoinId INT = SCOPE_IDENTITY()
 
@@ -68,6 +71,8 @@ BEGIN
     UPDATE dbo.Coin
     SET PurchaseDetailId = @NewPurchaseDetailId
     WHERE Id = @NewCoinId
+
+    SELECT @NewCoinId AS Id;
 END
 
 GO

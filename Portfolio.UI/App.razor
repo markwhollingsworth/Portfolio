@@ -2,7 +2,26 @@
 
 <Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="container py-5">
+                        <div class="alert alert-warning" role="alert">
+                            Your account isn't allowed to view this page.
+                            <a href="@AccountEndpoints.SignOutUrl("/")" class="alert-link">Sign out</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <RedirectToSignIn />
+                }
+            </NotAuthorized>
+            <Authorizing>
+                <div class="container py-5"><LoadingIndicator Text="Checking sign-in…" /></div>
+            </Authorizing>
+        </AuthorizeRouteView>
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
