@@ -15,7 +15,7 @@ namespace Portfolio.UI.Services
         Task<PaginatedResult<CollectibleModel>?> GetCollectiblesAsync(SearchCriteria searchCriteria);
         Task<DenominationModel?> GetDenominationByIdAsync(int id);
         Task<IEnumerable<DenominationModel>?> GetDenominationsAsync();
-        IEnumerable<MapModel>? GetFilteredMaps(IEnumerable<MapModel>? maps, string? searchText);
+        Task<IEnumerable<MapModel>?> SearchMapsAsync(string? searchText);
         Task<GradingCompanyModel?> GetGradingCompanyByIdAsync(int id);
         Task<MapModel?> GetMapByIdAsync(int id);
         Task<IEnumerable<MapModel>?> GetMapsAsync();

@@ -29,10 +29,10 @@
         public const string InventoryLowercase = "inventory";
         public const string JavascriptUrlKey = "JavascriptUrl";
         public const string JavascriptFallbackUrl = "https://www.google.com/?q=javascript";
-        public const string MapDataLocation = "MapDataLocation";
         public const string MapsLowercase = "maps";
         public const string MintLowercase = "mint";
         public const string MintsLowercase = "mints";
+        public const string SearchLowercase = "search";
         public const string PortfolioDotShared = "Portfolio.Shared";
         public const string RequestRequiredMessage = "Request is required.";
         public const string ResumeUrlKey = "ResumeUrl";

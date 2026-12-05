@@ -1,4 +1,4 @@
-﻿using Portfolio.Shared.Models;
+using Portfolio.Shared.Models;
 
 namespace Portfolio.Shared.Interfaces
 {
@@ -6,5 +6,6 @@ namespace Portfolio.Shared.Interfaces
     {
         Task<IEnumerable<MapModel>?> GetMapsAsync();
         Task<MapModel?> GetMapByIdAsync(int id);
+        Task<IEnumerable<MapModel>?> SearchMapsAsync(string searchText);
     }
 }

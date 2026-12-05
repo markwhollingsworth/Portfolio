@@ -61,6 +61,23 @@ public class QueryConstructorTests
         Assert.Equal(4, new GetMintByIdQuery(4).Id);
     }
 
+    [Theory]
+    [InlineData("1956", "1956")]
+    [InlineData(null, "")]
+    public void SearchMapsQuery_SetsSearchText(string? text, string expected)
+    {
+        Assert.Equal(expected, new SearchMapsQuery(text).SearchText);
+    }
+
+    [Fact]
+    public void SearchMapsQuery_SearchText_HasMaxLengthOf100()
+    {
+        var attribute = typeof(SearchMapsQuery).GetProperty(nameof(SearchMapsQuery.SearchText))!
+            .GetCustomAttributes(typeof(MaxLengthAttribute), false).Cast<MaxLengthAttribute>().Single();
+
+        Assert.Equal(100, attribute.Length);
+    }
+
     [Fact]
     public void AddCollectibleCommand_WrapsRequest()
     {

@@ -132,6 +132,30 @@ public class LookupControllerTests
     }
 
     [Fact]
+    public async Task MapController_SearchMapsAsync_SendsSearchText()
+    {
+        var found = new[] { new MapModel { Id = 5, Year = "1956" } };
+        _mediator.Send(Arg.Is<SearchMapsQuery>(q => q.SearchText == "195"), Arg.Any<CancellationToken>()).Returns(found);
+
+        var result = await new MapController(_mediator).SearchMapsAsync("195");
+
+        Assert.Same(found, Assert.IsType<OkObjectResult>(result).Value);
+    }
+
+    [Fact]
+    public void MapController_SearchMapsAsync_IsGetSearch_WithRequiredBoundedText()
+    {
+        var method = typeof(MapController).GetMethod(nameof(MapController.SearchMapsAsync))!;
+        var text = method.GetParameters().Single();
+
+        Assert.Equal("search", method.GetCustomAttribute<RouteAttribute>()!.Template);
+        Assert.NotNull(method.GetCustomAttribute<HttpGetAttribute>());
+        Assert.NotNull(text.GetCustomAttribute<FromQueryAttribute>());
+        Assert.NotNull(text.GetCustomAttribute<System.ComponentModel.DataAnnotations.RequiredAttribute>());
+        Assert.Equal(100, text.GetCustomAttribute<System.ComponentModel.DataAnnotations.MaxLengthAttribute>()!.Length);
+    }
+
+    [Fact]
     public void HomeController_Index_ReturnsGreeting()
     {
         var result = Assert.IsType<OkObjectResult>(new HomeController().Index());

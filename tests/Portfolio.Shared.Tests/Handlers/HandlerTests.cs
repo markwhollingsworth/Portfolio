@@ -116,6 +116,15 @@ public class HandlerTests
     }
 
     [Fact]
+    public async Task SearchMapsHandler_PassesSearchText()
+    {
+        var found = new[] { new MapModel { Id = 5, Year = "1956" } };
+        _maps.SearchMapsAsync("195").Returns(found);
+
+        Assert.Same(found, await new SearchMapsHandler(_maps).Handle(new SearchMapsQuery("195"), Ct));
+    }
+
+    [Fact]
     public async Task GetMintByIdHandler_PassesId()
     {
         var mint = new MintModel { Id = 8, Name = "New Orleans" };

@@ -9,7 +9,6 @@ namespace Portfolio.UI.Pages
 
         private string? _searchInput;
         private string? _searchText { get; set; }
-        private List<MapModel>? _maps { get; set; }
         private List<MapModel>? _filteredMaps;
         private int CurrentPage { get; set; } = 1;
 
@@ -47,19 +46,14 @@ namespace Portfolio.UI.Pages
             }
         }
 
-        protected override async Task OnInitializedAsync()
-        {
-            _maps = (await PortfolioService.GetMapsAsync())?.ToList();
-        }
-
-        private void HandleSearchClick()
+        private async Task HandleSearchClick()
         {
             _searchText = _searchInput;
             CurrentPage = 1;
-            PerformSearch();
+            await PerformSearch();
         }
 
-        private void QuickSearch(string decade)
+        private async Task QuickSearch(string decade)
         {
             var searchValue = decade switch
             {
@@ -76,27 +70,28 @@ namespace Portfolio.UI.Pages
             _searchInput = searchValue;
             _searchText = searchValue;
             CurrentPage = 1;
-            PerformSearch();
+            await PerformSearch();
         }
 
         // Individual QuickSearch methods to avoid lambda expressions
-        private void QuickSearch1930s() => QuickSearch("1930s");
-        private void QuickSearch1940s() => QuickSearch("1940s");
-        private void QuickSearch1950s() => QuickSearch("1950s");
-        private void QuickSearch1960s() => QuickSearch("1960s");
-        private void QuickSearch1970s() => QuickSearch("1970s");
-        private void QuickSearch1980s() => QuickSearch("1980s");
-        private void QuickSearch1990s() => QuickSearch("1990s");
+        private Task QuickSearch1930s() => QuickSearch("1930s");
+        private Task QuickSearch1940s() => QuickSearch("1940s");
+        private Task QuickSearch1950s() => QuickSearch("1950s");
+        private Task QuickSearch1960s() => QuickSearch("1960s");
+        private Task QuickSearch1970s() => QuickSearch("1970s");
+        private Task QuickSearch1980s() => QuickSearch("1980s");
+        private Task QuickSearch1990s() => QuickSearch("1990s");
 
-        private void PerformSearch()
+        private async Task PerformSearch()
         {
-            if (_maps == null || string.IsNullOrWhiteSpace(_searchText))
+            if (string.IsNullOrWhiteSpace(_searchText))
             {
                 _filteredMaps = null;
                 return;
             }
 
-            _filteredMaps = PortfolioService.GetFilteredMaps(_maps, _searchText)?.ToList();
+            // The database does the matching (dbo.SearchMaps). A failed call shows "No Results Found".
+            _filteredMaps = (await PortfolioService.SearchMapsAsync(_searchText))?.ToList() ?? [];
         }
 
         private void ChangePage(int page)

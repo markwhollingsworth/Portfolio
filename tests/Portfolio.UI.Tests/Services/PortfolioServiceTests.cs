@@ -86,39 +86,21 @@ public class PortfolioServiceTests
         Assert.Same(mints, await service.GetMintsAsync());
     }
 
-    private static readonly MapModel[] SampleMaps =
-    [
-        new() { Id = 1, Year = "1956", Month = "June", Description = "Highway map" },
-        new() { Id = 2, Year = "1971", Description = "Interstate progress" },
-        new() { Id = 3, Year = "1985", Month = "January" },
-    ];
-
-    [Theory]
-    [InlineData("195", new[] { 1 })]
-    [InlineData("INTERSTATE", new[] { 2 })]
-    [InlineData("jan", new[] { 3 })]
-    [InlineData("19", new[] { 1, 2, 3 })]
-    [InlineData("1999", new int[0])]
-    public void GetFilteredMaps_MatchesDescriptionYearOrMonth_IgnoringCase(string search, int[] expectedIds)
+    [Fact]
+    public async Task SearchMapsAsync_PassesSearchTextToDataAccess()
     {
-        var result = CreateService().GetFilteredMaps(SampleMaps, search);
+        var found = new[] { new MapModel { Id = 1, Year = "1956" } };
+        _maps.SearchMapsAsync("195").Returns(found);
 
-        Assert.Equal(expectedIds, result!.Select(m => m.Id));
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void GetFilteredMaps_ReturnsNull_WhenSearchTextIsBlank(string? search)
-    {
-        Assert.Null(CreateService().GetFilteredMaps(SampleMaps, search));
+        Assert.Same(found, await CreateService().SearchMapsAsync("195"));
     }
 
     [Fact]
-    public void GetFilteredMaps_ReturnsNull_WhenMapsIsNull()
+    public async Task SearchMapsAsync_SendsEmptyText_WhenSearchTextIsNull()
     {
-        Assert.Null(CreateService().GetFilteredMaps(null, "1956"));
+        await CreateService().SearchMapsAsync(null);
+
+        await _maps.Received(1).SearchMapsAsync("");
     }
 
     [Fact]

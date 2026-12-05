@@ -49,5 +49,17 @@ namespace Portfolio.API.Controllers
         {
             return Ok(await _mediator.Send(new GetMapByIdQuery(id)));
         }
+
+        /// <summary>
+        /// Searches maps by year, month name or map type, case-insensitively.
+        /// For example, "195" returns every 1950s map and "interstate" returns the interstate system maps.
+        /// </summary>
+        /// <param name="text">The text to search for.</param>
+        /// <returns>Returns the matching maps, oldest first.</returns>
+        [HttpGet, Route(Strings.SearchLowercase)]
+        public async Task<IActionResult> SearchMapsAsync([FromQuery, Required, MaxLength(100)] string text)
+        {
+            return Ok(await _mediator.Send(new SearchMapsQuery(text)));
+        }
     }
 }
