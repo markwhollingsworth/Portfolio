@@ -1,3 +1,4 @@
+using Microsoft.JSInterop;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Models;
 using Portfolio.UI.Pages;
@@ -74,6 +75,19 @@ public class CollectiblesTests : UiTestContext
         Render<CollectiblesPage>();
 
         JSInterop.VerifyInvoke("initializeAllPlugins");
+    }
+
+    [Fact]
+    public void PluginInitFailure_DoesNotBreakPaging()
+    {
+        JSInterop.SetupVoid("initializeAllPlugins").SetException(new JSException("plugin failed"));
+        Returns(Page(1, 30, Coin(1)));
+        var cut = Render<CollectiblesPage>();
+        Portfolio.ClearReceivedCalls();
+
+        cut.FindAll(".pagination a.page-link").Single(a => a.TextContent == "2").Click();
+
+        Portfolio.Received(1).GetCollectiblesAsync(Arg.Is<SearchCriteria>(c => c.PageNumber == 2));
     }
 
     [Fact]

@@ -41,7 +41,15 @@ namespace Portfolio.UI.Pages.Collectibles
         {
             if (_collectibles?.Count > 0)
             {
-                await JSRuntime.InvokeVoidAsync("initializeAllPlugins");
+                try
+                {
+                    await JSRuntime.InvokeVoidAsync("initializeAllPlugins");
+                }
+                catch (JSException)
+                {
+                    // A theme plugin failing must not end the circuit: that leaves the
+                    // page inert, and its href="#" links then navigate to "/#".
+                }
             }
         }
 

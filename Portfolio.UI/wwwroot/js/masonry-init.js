@@ -20,11 +20,5 @@ window.initializeStarRating = function () {
 };
 
 window.initializeAllPlugins = function () {
-    // Initialize star ratings
     window.initializeStarRating();
-
-    // Initialize any other plugins that use data-plugin-* attributes
-    if (typeof theme !== 'undefined' && typeof theme.PluginStarRating !== 'undefined') {
-        theme.PluginStarRating.initialize();
-    }
 };
