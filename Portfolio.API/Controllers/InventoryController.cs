@@ -30,16 +30,6 @@ namespace Portfolio.API.Controllers
             _mediator = mediator;
         }
 
-        ///// <summary>
-        ///// Gets all coin inventory.
-        ///// </summary>
-        ///// <returns>Returns a collection of coin inventory.</returns>
-        //[HttpGet, Route(Strings.EmptyString)]
-        //public async Task<IActionResult> GetInventoryAsync()
-        //{
-        //    return Ok(await _mediator.Send(new GetInventoryQuery()));
-        //}
-
         [HttpGet, Route("")]
         public async Task<ActionResult<PaginatedResult<CollectibleModel>>> GetInventory(
             [FromQuery] int pageNumber = 1,

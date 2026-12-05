@@ -145,12 +145,6 @@ namespace Portfolio.Shared.DataAccess
                     using SqlConnection connection = new(_configuration.ConnectionString);
                     var parameters = new
                     {
-                       // request.
-                        //request.Year,
-                        //request.MintId,
-                        //request.DenominationId,
-                        //request.ListPrice,
-                        //request.Quantity
                     };
 
                     rowsAffected = await connection.ExecuteAsync("dbo.SaveCollectible", parameters, null, _configuration.CommandTimeout, _configuration.CommandType);
@@ -164,30 +158,5 @@ namespace Portfolio.Shared.DataAccess
             return rowsAffected;
         }
 
-        //public async Task<int> UpdateCoinAsync(UpdateCoinRequest request)
-        //{
-        //    var rowsAffected = 0;
-
-        //    try
-        //    {
-        //        using SqlConnection connection = new(_configuration.ConnectionString);
-        //        //var parameters = new
-        //        //{
-        //        //    Year = request.Year.ToInt32(),
-        //        //    MintId = request.MintId.ToInt32(),
-        //        //    DenominationId = request.DenominationId.ToInt32(),
-        //        //    ListPrice = 1.99,
-        //        //    Quantity = request.Quantity.ToInt32()
-        //        //};
-
-        //        rowsAffected = await connection.ExecuteAsync("dbo.UpdateCoin", null, null, _configuration.CommandTimeout, _configuration.CommandType);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _configuration.Logger.LogError(ex.Message);
-        //    }
-
-        //    return rowsAffected;
-        //}
     }
 }

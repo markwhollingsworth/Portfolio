@@ -65,7 +65,6 @@ namespace Portfolio.UI.Components
             if (_isMapLoaded && Map != null && !string.IsNullOrWhiteSpace(Map.Url))
             {
                 _isMapLoaded = false;
-                //StateHasChanged();
             }
         }
     }
