@@ -38,4 +38,44 @@
             </div>
         </div>
     </div>
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card home-photography">
+                <div class="card-body">
+                    <h4 class="card-title display-4">Photography</h4>
+                    <p>
+                        Behind the camera, I'm drawn to landscapes, back roads and the small details that are easy to pass by.
+                        Browse the photographs I've taken, organized by subject and place.
+                    </p>
+                    @if (_featured.Count > 0)
+                    {
+                        <div class="home-photo-strip mb-3">
+                            @foreach (var photo in _featured)
+                            {
+                                <NavLink href="/photography" @key="photo">
+                                    <img src="@photo.ThumbnailUrl" alt="@photo.AltText" loading="lazy" decoding="async" />
+                                </NavLink>
+                            }
+                        </div>
+                    }
+                    <NavLink href="/photography">View photographs</NavLink>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@code {
+    /// <summary>How many recent photos the home page previews.</summary>
+    public const int FeaturedCount = 4;
+
+    [Inject]
+    public IPhotoService PhotoService { get; set; } = default!;
+
+    private IReadOnlyList<Portfolio.UI.Models.PhotoModel> _featured = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _featured = (await PhotoService.GetGalleryAsync()).Photos.Take(FeaturedCount).ToList();
+    }
+}

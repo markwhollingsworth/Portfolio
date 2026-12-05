@@ -15,6 +15,7 @@ namespace Portfolio.UI.Tests.TestHelpers;
 public abstract class UiTestContext : BunitContext
 {
     protected IPortfolioService Portfolio { get; } = Substitute.For<IPortfolioService>();
+    protected IPhotoService Photos { get; } = Substitute.For<IPhotoService>();
     protected Dictionary<string, string?> Settings { get; } = new() { ["ResumeUrl"] = "https://example.test/resume.pdf" };
 
     static UiTestContext()
@@ -50,6 +51,8 @@ public abstract class UiTestContext : BunitContext
         Settings["CollectibleAdmin:ObjectIds"] = AdminObjectId;
         Services.AddSingleton(ImageUploader);
         Services.AddSingleton(Portfolio);
+        Photos.GetGalleryAsync().Returns(PhotoGallery.Empty);
+        Services.AddSingleton(Photos);
         Services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection(Settings).Build());
     }
 }

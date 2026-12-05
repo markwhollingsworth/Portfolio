@@ -34,6 +34,9 @@ builder.Services.AddSingleton<IDenominationDataAccess, DenominationDataAccess>()
 builder.Services.AddSingleton<ICollectibleDataAccess, CollectibleDataAccess>();
 builder.Services.AddSingleton<IGradingCompanyDataAccess, GradingCompanyDataAccess>();
 builder.Services.AddSingleton<IPortfolioService, PortfolioService>();
+builder.Services.AddSingleton<IPhotoService>(sp => new PhotoService(
+    sp.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider,
+    sp.GetRequiredService<ILogger<PhotoService>>()));
 builder.Services.AddSingleton<HttpClient>();
 
 // Sign-in through Microsoft Entra, used only to add collectibles. The client secret comes from the
@@ -57,7 +60,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        // Photos rarely change, so browsers may keep them for a week instead of re-checking on every visit.
+        if (ctx.Context.Request.Path.StartsWithSegments("/img/photography"))
+        {
+            ctx.Context.Response.Headers.CacheControl = "public,max-age=604800";
+        }
+    },
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

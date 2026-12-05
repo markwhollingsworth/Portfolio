@@ -1,195 +1,156 @@
 ﻿@page "/photography"
-@inject IJSRuntime JS
 @namespace Portfolio.UI.Pages
+@using Portfolio.UI.Models
 
-<!-- Carousel wrapper -->
-<div id="carouselMultiItemExample"
-     class="carousel slide carousel-dark text-center"
-     data-mdb-ride="carousel">
-    <!-- Controls -->
-    <div class="d-flex justify-content-center mb-4">
-        <button class="carousel-control-prev position-relative"
-                type="button"
-                data-mdb-target="#carouselMultiItemExample"
-                data-mdb-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next position-relative"
-                type="button"
-                data-mdb-target="#carouselMultiItemExample"
-                data-mdb-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
-    </div>
-    <!-- Inner -->
-    <div class="carousel-inner py-4">
-        <!-- Single item -->
-        <div class="carousel-item active">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-4">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/181.webp"
-                                 class="card-img-top"
-                                 alt="Waterfall" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/182.webp"
-                                 class="card-img-top"
-                                 alt="Sunset Over the Sea" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/183.webp"
-                                 class="card-img-top"
-                                 alt="Sunset over the Sea" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Single item -->
-        <div class="carousel-item">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-4 col-md-12">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/184.webp"
-                                 class="card-img-top"
-                                 alt="Fissure in Sandstone" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/185.webp"
-                                 class="card-img-top"
-                                 alt="Storm Clouds" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/186.webp"
-                                 class="card-img-top"
-                                 alt="Hot Air Balloons" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Single item -->
-        <div class="carousel-item">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-4 col-md-12 mb-4 mb-lg-0">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/187.webp"
-                                 class="card-img-top"
-                                 alt="Peaks Against the Starry Sky" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 mb-4 mb-lg-0 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/188.webp"
-                                 class="card-img-top"
-                                 alt="Bridge Over Water" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 mb-4 mb-lg-0 d-none d-lg-block">
-                        <div class="card">
-                            <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/189.webp"
-                                 class="card-img-top"
-                                 alt="Purbeck Heritage Coast" />
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">
-                                    Some quick example text to build on the card title and make up the bulk
-                                    of the card's content.
-                                </p>
-                                <a href="#!" class="btn btn-primary">Button</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <ul class="breadcrumb breadcrumb-style-2 d-block text-4 mb-4">
+                <li><NavLink href="/" class="text-color-default text-color-hover-primary text-decoration-none">Home</NavLink></li>
+                <li class="text-color-default text-color-hover-primary text-decoration-none">Photography</li>
+            </ul>
         </div>
     </div>
-    <!-- Inner -->
 </div>
-<!-- Carousel wrapper -->
+
+<div role="main" class="main pt-2 pb-5">
+    <div class="container">
+        @if (_gallery == null)
+        {
+            <LoadingIndicator Text="Loading photographs…" />
+        }
+        else if (_gallery.Count == 0)
+        {
+            <p class="lead photo-empty">Photographs are on their way. Check back soon.</p>
+        }
+        else
+        {
+            <div class="photo-toolbar mb-4">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6 col-lg-4">
+                        <input type="search"
+                               class="form-control"
+                               placeholder="Search photographs..."
+                               aria-label="Search photographs"
+                               @bind="_searchTerm"
+                               @bind:event="oninput"
+                               @bind:after="ApplyFilters" />
+                    </div>
+                    <div class="col text-md-end text-muted photo-result-count">@ResultSummary</div>
+                </div>
+
+                <div class="photo-tags mt-3" role="group" aria-label="Filter by tag">
+                    @foreach (var tag in _result.Tags)
+                    {
+                        <button type="button"
+                                class="photo-tag @(tag.Selected ? "active" : "")"
+                                aria-pressed="@(tag.Selected ? "true" : "false")"
+                                @key="tag.Name"
+                                @onclick="() => ToggleTag(tag.Name)">
+                            @tag.Name <span class="photo-tag-count">@tag.Count</span>
+                        </button>
+                    }
+                    @if (HasActiveFilters)
+                    {
+                        <button type="button" class="btn btn-link btn-sm photo-clear" @onclick="ClearFilters">
+                            <i class="fas fa-times-circle me-1"></i>Clear filters
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @if (_result.Photos.Count == 0)
+            {
+                <p class="photo-no-results">No photographs match those filters.</p>
+            }
+            else
+            {
+                <div class="photo-grid">
+                    @for (var i = 0; i < VisibleCount; i++)
+                    {
+                        var index = i;
+                        var photo = _result.Photos[i];
+                        <figure class="photo-tile" @key="photo">
+                            <button type="button"
+                                    class="photo-tile-button"
+                                    aria-label="View @photo.AltText"
+                                    @onclick="() => OpenLightbox(index)">
+                                <img src="@photo.ThumbnailUrl"
+                                     alt="@photo.AltText"
+                                     loading="@(index < EagerImageCount ? "eager" : "lazy")"
+                                     decoding="async" />
+                            </button>
+                            <figcaption>
+                                <span class="photo-title">@photo.Title</span>
+                                @if (!string.IsNullOrWhiteSpace(photo.Location))
+                                {
+                                    <span class="photo-meta">@photo.Location</span>
+                                }
+                            </figcaption>
+                        </figure>
+                    }
+                </div>
+
+                @if (VisibleCount < _result.Photos.Count)
+                {
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn btn-outline-primary photo-show-more" @onclick="ShowMore">
+                            Show more (@(_result.Photos.Count - VisibleCount) remaining)
+                        </button>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+@if (CurrentPhoto is { } current)
+{
+    <div class="photo-lightbox"
+         role="dialog"
+         aria-modal="true"
+         aria-label="@current.AltText"
+         tabindex="-1"
+         @ref="_lightbox"
+         @onkeydown="OnLightboxKeyDown"
+         @onclick="CloseLightbox">
+        <button type="button" class="photo-lightbox-close" aria-label="Close" @onclick="CloseLightbox" @onclick:stopPropagation="true">&times;</button>
+
+        @if (_result.Photos.Count > 1)
+        {
+            <button type="button" class="photo-lightbox-nav photo-lightbox-prev" aria-label="Previous photograph" @onclick="PreviousPhoto" @onclick:stopPropagation="true">&lsaquo;</button>
+            <button type="button" class="photo-lightbox-nav photo-lightbox-next" aria-label="Next photograph" @onclick="NextPhoto" @onclick:stopPropagation="true">&rsaquo;</button>
+        }
+
+        <div class="photo-lightbox-body" @onclick:stopPropagation="true">
+            <img src="@current.ImageUrl" alt="@current.AltText" />
+            <div class="photo-lightbox-caption">
+                <h3>@current.Title</h3>
+                @if (MetaLine(current) is { Length: > 0 } meta)
+                {
+                    <p class="photo-lightbox-meta">@meta</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(current.Description))
+                {
+                    <p class="photo-lightbox-description">@current.Description</p>
+                }
+                @if (current.Tags.Count > 0)
+                {
+                    <div class="photo-tags justify-content-center">
+                        @foreach (var tag in current.Tags)
+                        {
+                            <button type="button" class="photo-tag" @onclick="() => ShowOnlyTag(tag)">@tag</button>
+                        }
+                    </div>
+                }
+                <p class="photo-lightbox-counter">@(_lightboxIndex + 1) / @_result.Photos.Count</p>
+            </div>
+        </div>
+
+        @* Fetch the neighbours now, so moving through the photos does not wait on the network. *@
+        @foreach (var neighbour in Neighbours)
+        {
+            <img class="photo-preload" src="@neighbour.ImageUrl" alt="" hidden />
+        }
+    </div>
+}

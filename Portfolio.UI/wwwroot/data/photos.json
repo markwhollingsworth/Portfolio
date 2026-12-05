@@ -1,0 +1,16 @@
+// Photographs shown on /photography, newest first by dateTaken.
+// Put image files in wwwroot/img/photography/ and add one entry per photo, for example:
+//
+//   {
+//     "file": "sedona-sunset.jpg",
+//     "title": "Sunset over Cathedral Rock",
+//     "location": "Sedona, AZ",
+//     "dateTaken": "2024-06-15",
+//     "description": "Optional. Shown in the full-size view.",
+//     "tags": [ "Arizona", "Sunset", "Landscape" ]
+//   }
+//
+// Run tools/New-PhotoThumbnails.ps1 after adding photos: the grid then loads small thumbnails
+// from img/photography/thumbs/ automatically. Changes here are picked up without a restart.
+[
+]
