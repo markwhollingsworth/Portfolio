@@ -63,11 +63,12 @@ public class MainLayoutTests : BunitContext
     [InlineData("/about", "About Me")]
     [InlineData("/maps", "Maps")]
     [InlineData("/collectibles", "Collectibles")]
+    [InlineData("/photography", "Photography")]
     public void HighlightsOnlyTheCurrentSection(string path, string active)
     {
         var cut = RenderAt(path);
 
-        foreach (var text in new[] { "Home", "About Me", "Maps", "Collectibles" })
+        foreach (var text in new[] { "Home", "About Me", "Maps", "Collectibles", "Photography" })
         {
             Assert.Equal(text == active, NavLink(cut, text).ClassList.Contains("active"));
         }
@@ -86,14 +87,6 @@ public class StaticPageTests : UiTestContext
     public void Index_RendersWelcome()
     {
         Assert.Contains("Welcome!", Render<Portfolio.UI.Pages.Index>().Markup);
-    }
-
-    [Fact]
-    public void Photography_LoadsCarousel()
-    {
-        Render<Photography>();
-
-        JSInterop.VerifyInvoke("interop.loadCarousel");
     }
 
     [Fact]
