@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Portfolio.Shared.Models;
@@ -19,6 +20,17 @@ namespace Portfolio.UI.Components
         private bool _isMapLoaded = false;
 
         private string GetFullDescription() => $"{Map?.Month?.Trim()} {Map?.Year?.Trim()} {Map?.State?.Trim()} {Map?.Description?.Trim()}";
+
+        /// <summary>
+        /// Splits the long description into paragraphs at blank lines, so each one renders as its own &lt;p&gt;.
+        /// </summary>
+        private IEnumerable<string> GetDescriptionParagraphs() =>
+            BlankLine().Split(Map?.LongDescription ?? string.Empty)
+                .Select(p => p.Trim())
+                .Where(p => p.Length > 0);
+
+        [GeneratedRegex(@"\r?\n\s*\r?\n")]
+        private static partial Regex BlankLine();
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {

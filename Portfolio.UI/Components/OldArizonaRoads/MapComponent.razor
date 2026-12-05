@@ -63,7 +63,10 @@
 								</span>
 								<span><i class="far fa-folder"></i> <a href="#">Lifestyle</a>, <a href="#">Design</a> </span>
 							</div>
-							<p>@Map!.LongDescription</p>
+							@foreach (var paragraph in GetDescriptionParagraphs())
+							{
+								<p>@paragraph</p>
+							}
 						</div>
 					</div>
 					</article>
