@@ -44,7 +44,7 @@ USING (VALUES
     (22, 'State legislative districts map'),
     (23, 'State non-federal-aid system map'),
     (24, 'Transportation board and engineering districts map'),
-    (25, 'Tucson and vicinity map'),
+    (25, 'Tucson and vicinity proposals map'),
     (26, 'Yuma and Tucson and vicinity map'),
     (27, 'Yuma and vicinity map')
 ) AS source ([Id], [Description])
