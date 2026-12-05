@@ -1,22 +1,7 @@
-﻿// Add at the top of the file to debug
-//console.log('Interop.js loaded');
-
-// Check if any code is auto-initializing search inputs
-//$(document).ready(function() {
-//    //console.log('Document ready - checking for search inputs');
-//    $('.search-input input').each(function() {
-//        //console.log('Found search input:', this);
-//        // Log any event handlers
-//        var events = $._data(this, 'events');
-//        //console.log('Events attached:', events);
-//    });
-//});
-
 var interop = interop || {};
 
 window.interop = interop;
 
-// Add this function to your interop.js file
 window.downloadFile = function (url, filename) {
     // Create a temporary anchor element
     var link = document.createElement('a');
@@ -31,17 +16,14 @@ window.downloadFile = function (url, filename) {
     // Clean up
     document.body.removeChild(link);
 
-    //console.log('Download initiated:', filename);
 };
 
 // Initialize About page plugins
 interop.initializeAboutPagePlugins = function() {
     try {
-        //console.log('Initializing About page plugins...');
         
         // Check if theme is loaded
         if (typeof theme === 'undefined') {
-            //console.error('Porto theme not loaded');
             return;
         }
 
@@ -54,9 +36,8 @@ interop.initializeAboutPagePlugins = function() {
                 try {
                     var opts = pluginOptions ? theme.fn.getOptions(pluginOptions) : {};
                     $this.rating(opts);
-                    //console.log('Star rating initialized');
                 } catch (e) {
-                    //console.log('Star rating initialization skipped:', e.message);
+                    // Ignore elements the plugin cannot initialize.
                 }
             });
         } else if (typeof theme.PluginStarRating !== 'undefined') {
@@ -65,8 +46,6 @@ interop.initializeAboutPagePlugins = function() {
                 var $this = $(this);
                 theme.PluginStarRating.initialize($this);
             });
-        } else {
-            //console.log('Star rating plugin not available');
         }
 
             // Initialize Scroll Spy
@@ -78,11 +57,9 @@ interop.initializeAboutPagePlugins = function() {
                 // Initialize the scroll spy
                 theme.PluginScrollSpy.initialize($this, pluginOptions);
                 
-                //console.log('Scroll spy initialized with options:', pluginOptions);
             });
         } else {
             // Fallback: Use Bootstrap's ScrollSpy if Porto plugin not available
-            //console.log('Using Bootstrap ScrollSpy fallback');
             
             var scrollSpyElement = document.querySelector('[data-plugin-scroll-spy]');
             if (scrollSpyElement) {
@@ -95,7 +72,6 @@ interop.initializeAboutPagePlugins = function() {
                         offset: 100
                     });
                     
-                    //console.log('Bootstrap ScrollSpy initialized');
                 }
             }
         }
@@ -202,34 +178,6 @@ interop.initializeAboutPagePlugins = function() {
             });
         }
 
-        // Initialize isotope (for portfolio filtering)
-        if (typeof $.fn.isotope !== 'undefined') {
-            setTimeout(function() {
-                var $sortDestination = $('.sort-destination');
-                
-                if ($sortDestination.length) {
-                    $sortDestination.isotope({
-                        itemSelector: '.isotope-item',
-                        layoutMode: 'masonry'
-                    });
-
-                    // Portfolio filter clicks
-                    $('.sort-source').on('click', 'li', function() {
-                        var $this = $(this);
-                        var filterValue = $this.attr('data-option-value');
-                        
-                        $this.parent().find('li').removeClass('active');
-                        $this.addClass('active');
-                        
-                        $sortDestination.isotope({ filter: filterValue });
-                        return false;
-                    });
-                    
-                    //console.log('Isotope initialized');
-                }
-            }, 300);
-        }
-
         // Initialize About Me "View More" button
         $('#aboutMeMore').hide();
         
@@ -260,21 +208,18 @@ interop.loadZoomify = function (mapUrl) {
     try {
         // Check if Z (Zoomify) is available
         if (typeof Z === 'undefined') {
-            //console.error('Zoomify library (Z) is not loaded');
             throw new Error('Zoomify library not loaded');
         }
 
         // Check if container exists
         var container = document.getElementById('mapContainer');
         if (!container) {
-            //console.error('mapContainer element not found');
             throw new Error('mapContainer not found');
         }
 
         // Check dimensions
         var rect = container.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) {
-            //console.error('Container has no dimensions', rect);
             throw new Error('Container has no dimensions');
         }
 
@@ -282,12 +227,10 @@ interop.loadZoomify = function (mapUrl) {
         container.innerHTML = '';
 
         // Load the Zoomify viewer
-        //console.log('Loading Zoomify with dimensions:', rect.width, 'x', rect.height);
         Z.showImage("mapContainer", mapUrl);
 
         console.log('Zoomify map loaded successfully:', mapUrl);
     } catch (error) {
-        //console.error('Error in loadZoomify:', error);
         throw error;
     }
 };

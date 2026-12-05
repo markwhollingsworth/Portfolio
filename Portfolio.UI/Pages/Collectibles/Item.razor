@@ -30,16 +30,12 @@
                                 <input type="text" class="d-none" value="3" title="" data-plugin-star-rating data-plugin-options="{'displayOnly': true, 'color': 'primary', 'size':'xs'}">
                             </div>
                         </div>
-                  @*       <div class="divider divider-small">
-                            <hr class="bg-color-grey-400">
-                        </div> *@
                         <p class="price mb-3">
                             <span class="amount">@Collectible.ToListPrice()</span>
                         </p>
                         <p class="text-3-5 mb-3">@Collectible.Description</p>
                         <ul class="list list-unstyled text-2">
                             <li class="mb-0">QUANTITY AVAILABLE: <strong class="text-color-dark">@Collectible.Quantity</strong></li>
-             @*                <li class="mb-0">SKU: <strong class="text-color-dark">1234567890</strong></li> *@
                         </ul>
                         <form enctype="multipart/form-data" method="post" class="cart" action="shop-cart.html">
                             <div class="quantity quantity-lg">

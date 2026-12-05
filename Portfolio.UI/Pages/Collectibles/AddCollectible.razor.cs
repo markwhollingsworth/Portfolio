@@ -5,8 +5,6 @@ namespace Portfolio.UI.Pages
 {
     public partial class AddCollectible
     {
-        //private List<MintModel>? Mints { get; set; }
-        //private List<DenominationModel>? Denominations { get; set; }
         private AddCollectibleRequest AddCollectibleRequest { get; set; } = new();
         private bool IsLoadingComplete { get; set; } = false;
         private bool IsAddCollectibleSuccessful { get; set; } = false;
@@ -19,12 +17,8 @@ namespace Portfolio.UI.Pages
 
         protected override async Task OnInitializedAsync()
         {
-            //Mints = (await PortfolioService.GetMintsAsync())?.OrderBy(x => x.Name)?.ToList();
-            //Denominations = (await PortfolioService.GetDenominationsAsync())?.OrderBy(x => x.Description)?.ToList();
             IsLoadingComplete = true;
         }
-
-        //private IJSObjectReference? module;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {

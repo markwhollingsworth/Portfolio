@@ -61,7 +61,6 @@ namespace Portfolio.UI.Pages.Collectibles
                 {
                     _allCollectibles = result.Data.ToList();
                     _collectibles = result.Data.ToList(); // Set directly, no additional filtering needed
-                    //ApplyFilters(); // This now just filters the loaded data
                     _currentPage = result.PageNumber;
                     _pageSize = result.PageSize;
                     _totalRecords = result.TotalRecords;
@@ -191,12 +190,10 @@ namespace Portfolio.UI.Pages.Collectibles
 
         private void AddToCart(int itemId)
         {
-            //Console.WriteLine($"Added item {itemId} to cart");
         }
 
         private void QuickView(int itemId)
         {
-            //Console.WriteLine($"Quick view for item {itemId}");
         }
 
         private void ToggleFavorite(int itemId)
