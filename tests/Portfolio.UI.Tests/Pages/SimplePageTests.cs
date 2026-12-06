@@ -60,7 +60,8 @@ public class MainLayoutTests : BunitContext
     {
         var link = RenderAt("/").FindAll("#footerUseful a").Single(a => a.TextContent.Trim() == "Resume (PDF)");
 
-        Assert.Equal("docs/Mark_Hollingsworth_Resume.pdf", link.GetAttribute("href"));
+        Assert.Equal(SiteLinks.ResumePdf, link.GetAttribute("href"));
+        Assert.Equal("docs/Mark_Hollingsworth_Resume.pdf", SiteLinks.ResumePdf);
         Assert.Equal("_blank", link.GetAttribute("target"));
     }
 

@@ -2,22 +2,6 @@ var interop = interop || {};
 
 window.interop = interop;
 
-window.downloadFile = function (url, filename) {
-    // Create a temporary anchor element
-    var link = document.createElement('a');
-    link.href = url;
-    link.download = filename || 'download';
-    link.target = '_blank';
-
-    // Trigger the download
-    document.body.appendChild(link);
-    link.click();
-
-    // Clean up
-    document.body.removeChild(link);
-
-};
-
 // Initialize Resume page plugins
 interop.initializeResumePagePlugins = function() {
     try {
