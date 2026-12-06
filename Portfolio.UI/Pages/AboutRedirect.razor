@@ -1,0 +1,10 @@
+@page "/about"
+@namespace Portfolio.UI.Pages
+@inject NavigationManager Navigation
+
+@* The About Me page is now the Resume page. Keeps old /about links and bookmarks working. *@
+<div class="container py-5"><LoadingIndicator Text="Redirecting to resume…" /></div>
+
+@code {
+    protected override void OnInitialized() => Navigation.NavigateTo("/resume", replace: true);
+}

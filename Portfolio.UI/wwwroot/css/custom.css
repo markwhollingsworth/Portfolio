@@ -95,6 +95,12 @@
     }
 }
 
+/* Arizona outline shown beside a map's state; sits on the text baseline like a Font Awesome icon. */
+.state-icon {
+    display: inline-block;
+    vertical-align: -0.125em;
+}
+
 /* Map Search - Consistent Image Sizing */
 .map-thumbnail {
     width: 100%;

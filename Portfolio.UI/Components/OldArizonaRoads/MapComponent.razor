@@ -61,7 +61,10 @@
 										<a href="#">@Map.Source</a>
 									}
 								</span>
-								<span><i class="far fa-folder"></i> <a href="#">Lifestyle</a>, <a href="#">Design</a> </span>
+								@if (!string.IsNullOrWhiteSpace(Map.State))
+								{
+									<span class="map-state"><Portfolio.UI.Pages.StateIcon State="@Map.State" /> @MapModel.GetStateName(Map.State)</span>
+								}
 							</div>
 							@foreach (var paragraph in GetDescriptionParagraphs())
 							{

@@ -25,11 +25,6 @@
 														Home
 													</NavLink>
 												</li>
-												<li class="dropdown">
-													<NavLink class="dropdown-item dropdown-toggle" href="/about">
-														About Me
-													</NavLink>
-												</li>
 												<li>
 													<NavLink href="/maps">
 														Maps
@@ -43,6 +38,11 @@
 												<li>
 													<NavLink href="/photography">
 														Photography
+													</NavLink>
+												</li>
+												<li>
+													<NavLink href="/resume">
+														Resume
 													</NavLink>
 												</li>
 											</ul>
@@ -69,7 +69,7 @@
                         <ul class="list list-unstyled">
                             <li class="pb-1 mb-2">
                                 <span class="d-block font-weight-normal line-height-1 text-color-light">LOCATION</span>
-                                West Hartford, CT
+                                <a href="@LocationMapUrl" target="_blank" rel="noopener" title="West Hartford, CT on Google Maps">West Hartford, CT</a>
                             </li>
                             <li class="pb-1 mb-2">
                                 <span class="d-block font-weight-normal line-height-1 text-color-light">PHONE</span>
@@ -103,6 +103,24 @@
                             <li class="mb-0"><a href="https://www.pcgs.com/" target="_blank">PCGS</a></li>
                         </ul>
                     </div>
+                    <AuthorizeView>
+                        <Authorized>
+                            <div class="col-md-6 col-lg-2 mb-5 mb-lg-0" id="footerAdmin">
+                                <h5 class="text-4 text-color-light mb-3">ADMIN</h5>
+                                <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
+                                    <Authorized>
+                                        <ul class="list list-unstyled mb-0">
+                                            <li class="mb-0"><NavLink href="/collectible/add">Add collectible</NavLink></li>
+                                            <li class="mb-0"><NavLink href="/photography/manage">Manage photos</NavLink></li>
+                                        </ul>
+                                    </Authorized>
+                                    <NotAuthorized>
+                                        <p class="mb-0">This account doesn't have admin access.</p>
+                                    </NotAuthorized>
+                                </AuthorizeView>
+                            </div>
+                        </Authorized>
+                    </AuthorizeView>
                 </div>
             </div>
             <div class="container">
@@ -113,12 +131,6 @@
                             <p class="mb-0 mt-1 text-1" id="footerAccount">
                                 <AuthorizeView>
                                     <Authorized>
-                                        <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
-                                            <Authorized>
-                                                <NavLink href="/collectible/add">Add collectible</NavLink> ·
-                                                <NavLink href="/photography/manage">Manage photos</NavLink> ·
-                                            </Authorized>
-                                        </AuthorizeView>
                                         <a href="@AccountEndpoints.SignOutUrl("/")">Sign out</a>
                                     </Authorized>
                                     <NotAuthorized>
@@ -133,3 +145,8 @@
         </footer>
     </div>
 </div>
+
+@code {
+    /// <summary>Google Maps search for the footer's location.</summary>
+    public const string LocationMapUrl = "https://www.google.com/maps/search/?api=1&query=West+Hartford%2C+CT";
+}

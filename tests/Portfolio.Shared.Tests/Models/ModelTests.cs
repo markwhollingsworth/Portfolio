@@ -104,9 +104,37 @@ public class MapModelTests
     [Theory]
     [InlineData("June", "1956", "Highway Map", "June 1956 Highway Map")]
     [InlineData(null, "1956", "Highway Map", "1956 Highway Map")]
-    public void GetMapTitle_CombinesDateAndDescription(string? month, string year, string description, string expected)
+    [InlineData(null, "1970", "Casa Grande and vicinity map", "1970 Casa Grande And Vicinity Map")]
+    [InlineData(" june ", " 1956 ", " official highway map ", "June 1956 Official Highway Map")]
+    [InlineData(null, "1985", null, "1985")]
+    public void GetMapTitle_CombinesDateAndDescription_InTitleCase(string? month, string year, string? description, string expected)
     {
         Assert.Equal(expected, MapModel.GetMapTitle(new MapModel { Month = month, Year = year, Description = description }));
+    }
+
+    [Theory]
+    [InlineData("AZ", "Arizona")]
+    [InlineData("az", "Arizona")]
+    [InlineData(" AZ ", "Arizona")]
+    [InlineData("NM", "New Mexico")]
+    [InlineData("Arizona", "Arizona")]
+    [InlineData("Sonora", "Sonora")]
+    [InlineData(null, "")]
+    [InlineData("  ", "")]
+    public void GetStateName_SpellsOutPostalAbbreviations(string? state, string expected)
+    {
+        Assert.Equal(expected, MapModel.GetStateName(state));
+    }
+
+    [Theory]
+    [InlineData("AZ", true)]
+    [InlineData("Arizona", true)]
+    [InlineData("arizona", true)]
+    [InlineData("NM", false)]
+    [InlineData(null, false)]
+    public void IsArizona_AcceptsAbbreviationOrName(string? state, bool expected)
+    {
+        Assert.Equal(expected, MapModel.IsArizona(state));
     }
 
     [Fact]

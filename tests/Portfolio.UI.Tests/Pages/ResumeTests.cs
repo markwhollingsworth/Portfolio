@@ -1,14 +1,24 @@
+using Bunit.TestDoubles;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Portfolio.UI.Pages;
 using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Pages;
 
-public class AboutTests : UiTestContext
+public class ResumeTests : UiTestContext
 {
+    [Fact]
+    public void IsRoutedAtResume()
+    {
+        var route = Assert.Single(typeof(Resume).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>());
+        Assert.Equal("/resume", route.Template);
+    }
+
     [Fact]
     public void RendersProfile_ExperienceAndSkills()
     {
-        var cut = Render<About>();
+        var cut = Render<Resume>();
 
         Assert.Equal("Mark Hollingsworth", cut.Find("h1").TextContent);
         Assert.Contains("Experience", cut.Markup);
@@ -25,23 +35,23 @@ public class AboutTests : UiTestContext
     [InlineData("(4 Years 10 months)")] // U-Haul: May 2012 - Mar 2017
     public void ShowsDurationForEachPastJob(string duration)
     {
-        Assert.Contains(duration, Render<About>().Markup);
+        Assert.Contains(duration, Render<Resume>().Markup);
     }
 
     [Fact]
-    public void InitializesAboutPagePlugins_OnceAfterFirstRender()
+    public void InitializesResumePagePlugins_OnceAfterFirstRender()
     {
-        var cut = Render<About>();
+        var cut = Render<Resume>();
 
-        Eventually.True(() => JSInterop.Invocations.Any(i => i.Identifier == "interop.initializeAboutPagePlugins"));
+        Eventually.True(() => JSInterop.Invocations.Any(i => i.Identifier == "interop.initializeResumePagePlugins"));
         cut.Render();
-        Assert.Single(JSInterop.Invocations, i => i.Identifier == "interop.initializeAboutPagePlugins");
+        Assert.Single(JSInterop.Invocations, i => i.Identifier == "interop.initializeResumePagePlugins");
     }
 
     [Fact]
     public void DownloadResume_CallsJsWithConfiguredUrl()
     {
-        var cut = Render<About>();
+        var cut = Render<Resume>();
 
         cut.FindAll("a").Single(a => a.TextContent.Contains("Download Resume")).Click();
 
@@ -55,7 +65,7 @@ public class AboutTests : UiTestContext
     public void ShowsDownloadingState_WhileDownloadIsInProgress()
     {
         var download = JSInterop.SetupVoid("downloadFile", _ => true);
-        var cut = Render<About>();
+        var cut = Render<Resume>();
 
         cut.FindAll("a").Single(a => a.TextContent.Contains("Download Resume")).Click();
         Assert.Contains("Downloading...", cut.Markup);
@@ -69,38 +79,33 @@ public class AboutTests : UiTestContext
     {
         Settings["ResumeUrl"] = null;
 
-        var cut = Render<About>();
+        var cut = Render<Resume>();
 
         Assert.DoesNotContain(cut.FindAll("a"), a => a.TextContent.Contains("Download Resume"));
         Assert.Contains("Download Resume (Unavailable)", cut.Markup);
     }
 }
 
-public class ResumeTests : UiTestContext
+public class AboutRedirectTests : UiTestContext
 {
     [Fact]
-    public void ShowsLoadingIndicator_ThenTheConvertedResume()
+    public void IsRoutedAtTheOldAboutUrl()
     {
-        var html = new TaskCompletionSource<Microsoft.AspNetCore.Components.MarkupString>();
-        Portfolio.ConvertDocumentToHtmlAsync("ResumeUrl").Returns(html.Task);
-
-        var cut = Render<Resume>();
-        Assert.Equal("Loading resume…", cut.FindComponent<LoadingIndicator>().Instance.Text);
-
-        html.SetResult(new("<h2 id='resume'>Work history</h2>"));
-
-        cut.WaitForAssertion(() => Assert.Equal("Work history", cut.Find("#resume").TextContent));
-        Assert.Empty(cut.FindComponents<LoadingIndicator>());
+        var route = Assert.Single(typeof(AboutRedirect).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>());
+        Assert.Equal("/about", route.Template);
     }
 
     [Fact]
-    public void ShowsErrorMessage_WhenConversionThrows()
+    public void SendsOldAboutLinksToResume_WithoutAddingAHistoryEntry()
     {
-        Portfolio.ConvertDocumentToHtmlAsync(Arg.Any<string>())
-            .Returns<Microsoft.AspNetCore.Components.MarkupString>(_ => throw new InvalidOperationException("boom"));
+        var navigation = Services.GetRequiredService<BunitNavigationManager>();
+        navigation.NavigateTo("/about");
 
-        var cut = Render<Resume>();
+        Render<AboutRedirect>();
 
-        cut.WaitForAssertion(() => Assert.Contains("Failed to load resume. Please try again later.", cut.Find(".alert-danger").TextContent));
+        Assert.Equal("http://localhost/resume", navigation.Uri);
+        var latest = navigation.History.First();
+        Assert.Equal("/resume", latest.Uri);
+        Assert.True(latest.Options.ReplaceHistoryEntry);
     }
 }

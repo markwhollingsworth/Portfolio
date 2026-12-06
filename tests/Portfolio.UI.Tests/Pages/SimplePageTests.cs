@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Portfolio.Shared.Requests.Collectibles;
 using Portfolio.UI.Pages;
+using Portfolio.UI.Security;
 using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Pages;
@@ -63,20 +64,92 @@ public class MainLayoutTests : BunitContext
         Assert.Equal("_blank", link.GetAttribute("target"));
     }
 
+    private static readonly string[] NavOrder = ["Home", "Maps", "Collectibles", "Photography", "Resume"];
+
+    [Fact]
+    public void HeaderNav_EndsWithResume_RightAfterPhotography()
+    {
+        var links = RenderAt("/").FindAll("#mainNav a").Select(a => a.TextContent.Trim()).ToArray();
+
+        Assert.Equal(NavOrder, links);
+        Assert.Equal("/resume", NavLink(RenderAt("/"), "Resume").GetAttribute("href"));
+        Assert.DoesNotContain("About Me", links);
+    }
+
     [Theory]
     [InlineData("/", "Home")]
-    [InlineData("/about", "About Me")]
     [InlineData("/maps", "Maps")]
     [InlineData("/collectibles", "Collectibles")]
     [InlineData("/photography", "Photography")]
+    [InlineData("/resume", "Resume")]
     public void HighlightsOnlyTheCurrentSection(string path, string active)
     {
         var cut = RenderAt(path);
 
-        foreach (var text in new[] { "Home", "About Me", "Maps", "Collectibles", "Photography" })
+        foreach (var text in NavOrder)
         {
             Assert.Equal(text == active, NavLink(cut, text).ClassList.Contains("active"));
         }
+    }
+
+    [Fact]
+    public void FooterLocation_LinksToGoogleMapsInANewTab()
+    {
+        var link = RenderAt("/").FindAll("footer a").Single(a => a.TextContent.Trim() == "West Hartford, CT");
+
+        Assert.Equal(MainLayout.LocationMapUrl, link.GetAttribute("href"));
+        Assert.StartsWith("https://www.google.com/maps/", MainLayout.LocationMapUrl);
+        Assert.Contains("West+Hartford", MainLayout.LocationMapUrl);
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener", link.GetAttribute("rel"));
+    }
+
+    [Fact]
+    public void FooterAdmin_IsHidden_WhenSignedOut()
+    {
+        var cut = RenderAt("/");
+
+        Assert.Empty(cut.FindAll("#footerAdmin"));
+        Assert.DoesNotContain("ADMIN", cut.Find("footer").TextContent);
+        Assert.Contains("Sign in", cut.Find("#footerAccount").TextContent);
+    }
+
+    [Fact]
+    public void FooterAdmin_ListsAdminLinks_ForTheOwner()
+    {
+        _auth.SetAuthorized("Owner");
+        _auth.SetPolicies(CollectibleAdmin.PolicyName);
+
+        var admin = RenderAt("/").Find("#footerAdmin");
+
+        Assert.Equal("ADMIN", admin.QuerySelector("h5")!.TextContent);
+        var links = admin.QuerySelectorAll("a").ToDictionary(a => a.TextContent.Trim(), a => a.GetAttribute("href"));
+        Assert.Equal("/collectible/add", links["Add collectible"]);
+        Assert.Equal("/photography/manage", links["Manage photos"]);
+        Assert.Equal(2, links.Count);
+    }
+
+    [Fact]
+    public void FooterAdmin_ShowsForAnySignedInUser_ButOnlyOwnerGetsLinks()
+    {
+        _auth.SetAuthorized("Someone");
+
+        var admin = RenderAt("/").Find("#footerAdmin");
+
+        Assert.Empty(admin.QuerySelectorAll("a"));
+        Assert.Contains("doesn't have admin access", admin.TextContent);
+    }
+
+    [Fact]
+    public void SignOut_StaysInTheCopyrightLine_WithoutAdminLinks()
+    {
+        _auth.SetAuthorized("Owner");
+        _auth.SetPolicies(CollectibleAdmin.PolicyName);
+
+        var account = RenderAt("/").Find("#footerAccount");
+
+        Assert.Equal("Sign out", account.TextContent.Trim());
+        Assert.Single(account.QuerySelectorAll("a"));
     }
 
     [Fact]
@@ -89,9 +162,14 @@ public class MainLayoutTests : BunitContext
 public class StaticPageTests : UiTestContext
 {
     [Fact]
-    public void Index_RendersWelcome()
+    public void Index_GreetsVisitors_WithoutTheOldWelcome()
     {
-        Assert.Contains("Welcome!", Render<Portfolio.UI.Pages.Index>().Markup);
+        var cut = Render<Portfolio.UI.Pages.Index>();
+
+        Assert.Contains("Hi, I'm Mark.", cut.Find("#homeGreeting").TextContent);
+        Assert.Contains("took the long way", cut.Find("#homeTagline").TextContent);
+        Assert.DoesNotContain("Welcome!", cut.Markup);
+        Assert.DoesNotContain("Thank you for dropping by!", cut.Markup);
     }
 
     [Fact]

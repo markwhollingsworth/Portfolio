@@ -50,11 +50,36 @@ public class MapComponentTests : UiTestContext
         new() { Id = 3, Month = " June ", Year = "1956 ", State = "Arizona", Description = "Highway map", Url = url };
 
     [Fact]
-    public void Heading_CombinesTrimmedMonthYearStateAndDescription()
+    public void Heading_CombinesTrimmedMonthYearStateAndDescription_InTitleCase()
     {
         var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
 
-        Assert.Equal("June 1956 Arizona Highway map", cut.Find("h1").TextContent);
+        Assert.Equal("June 1956 Arizona Highway Map", cut.Find("h1").TextContent);
+    }
+
+    [Fact]
+    public void Heading_SpellsOutTheState_AndSkipsAMissingMonth()
+    {
+        var map = new MapModel { Id = 5, Year = "1970", State = "AZ", Description = "Casa Grande and vicinity map", Url = "https://maps.test/1970" };
+
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, map));
+
+        Assert.Equal("1970 Arizona Casa Grande And Vicinity Map", cut.Find("h1").TextContent);
+    }
+
+    [Fact]
+    public void PostMeta_ShowsArizonaIconAndName_InsteadOfPlaceholderCategories()
+    {
+        var map = Map();
+        map.State = "AZ";
+
+        var cut = Render<MapComponent>(p => p.Add(x => x.Map, map));
+
+        var state = cut.Find(".post-meta .map-state");
+        Assert.Equal("Arizona", state.TextContent.Trim());
+        Assert.NotNull(state.QuerySelector("svg.state-icon-arizona"));
+        Assert.DoesNotContain("Lifestyle", cut.Markup);
+        Assert.Empty(cut.FindAll(".post-meta .fa-folder"));
     }
 
     [Theory]
@@ -105,7 +130,7 @@ public class MapComponentTests : UiTestContext
         var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map(url)));
 
         Assert.Empty(JSInterop.Invocations);
-        Assert.Contains("Highway map", cut.Markup);
+        Assert.Contains("Highway Map", cut.Markup);
     }
 
     [Fact]
@@ -116,7 +141,7 @@ public class MapComponentTests : UiTestContext
         var cut = Render<MapComponent>(p => p.Add(x => x.Map, Map()));
 
         Eventually.True(() => JSInterop.Invocations.Count(i => i.Identifier == "interop.loadZoomify") == 3);
-        Assert.Contains("Highway map", cut.Markup);
+        Assert.Contains("Highway Map", cut.Markup);
     }
 
     [Fact]
@@ -128,5 +153,32 @@ public class MapComponentTests : UiTestContext
         cut.Render(p => p.Add(x => x.Map, new MapModel { Id = 4, Year = "1971", Url = "https://maps.test/1971" }));
 
         Assert.Contains("1971", cut.Find("h1").TextContent);
+    }
+}
+
+public class StateIconTests : BunitContext
+{
+    [Theory]
+    [InlineData("AZ")]
+    [InlineData("Arizona")]
+    public void ArizonaMaps_GetTheArizonaOutline(string state)
+    {
+        var cut = Render<StateIcon>(p => p.Add(x => x.State, state));
+
+        var svg = cut.Find("svg.state-icon-arizona");
+        Assert.Equal("true", svg.GetAttribute("aria-hidden"));
+        Assert.NotNull(svg.QuerySelector("polygon"));
+        Assert.Empty(cut.FindAll(".fa-folder"));
+    }
+
+    [Theory]
+    [InlineData("NM")]
+    [InlineData(null)]
+    public void OtherStates_KeepTheFolderIcon(string? state)
+    {
+        var cut = Render<StateIcon>(p => p.Add(x => x.State, state));
+
+        Assert.NotNull(cut.Find("i.fa-folder"));
+        Assert.Empty(cut.FindAll("svg"));
     }
 }

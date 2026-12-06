@@ -242,7 +242,7 @@ public class FooterAdminLinkTests : BunitContext
         _auth.SetAuthorized("Owner");
         _auth.SetPolicies(CollectibleAdmin.PolicyName);
 
-        var link = RenderLayout().FindAll("#footerAccount a").SingleOrDefault(a => a.TextContent == "Manage photos");
+        var link = RenderLayout().FindAll("#footerAdmin a").SingleOrDefault(a => a.TextContent == "Manage photos");
 
         Assert.Equal("/photography/manage", link?.GetAttribute("href"));
     }
@@ -250,9 +250,9 @@ public class FooterAdminLinkTests : BunitContext
     [Fact]
     public void OtherVisitors_DontSeeManagePhotos()
     {
-        Assert.DoesNotContain("Manage photos", RenderLayout().Find("#footerAccount").TextContent);
+        Assert.DoesNotContain("Manage photos", RenderLayout().Find("footer").TextContent);
 
         _auth.SetAuthorized("Someone");
-        Assert.DoesNotContain("Manage photos", RenderLayout().Find("#footerAccount").TextContent);
+        Assert.DoesNotContain("Manage photos", RenderLayout().Find("footer").TextContent);
     }
 }

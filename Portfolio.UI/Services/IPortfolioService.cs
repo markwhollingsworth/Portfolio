@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-using Portfolio.Shared.Enums;
+﻿using Portfolio.Shared.Enums;
 using Portfolio.Shared.Models;
 using Portfolio.Shared.Models.Collectibles;
 using Portfolio.Shared.Requests.Collectibles;
@@ -14,7 +13,6 @@ namespace Portfolio.UI.Services
         Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId);
         /// <summary>Deletes a coin with its photo records and purchase detail. Returns false if nothing was deleted.</summary>
         Task<bool> DeleteCollectibleAsync(int collectibleId);
-        Task<MarkupString> ConvertDocumentToHtmlAsync(string key);
         Task<IEnumerable<CollectibleModel>?> GetAllCollectiblesAsync();
         Task<CollectibleModel?> GetCollectibleByIdAsync(int id, CollectibleType collectibleType);
         Task<PaginatedResult<CollectibleModel>?> GetCollectiblesAsync(SearchCriteria searchCriteria);
