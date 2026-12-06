@@ -4,6 +4,7 @@ using Microsoft.Identity.Web;
 using Portfolio.Shared.DataAccess;
 using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Interfaces.Collectibles;
+using Portfolio.UI.Routing;
 using Portfolio.UI.Security;
 using Portfolio.UI.Services;
 using Portfolio.UI.Services.Images;
@@ -16,18 +17,17 @@ builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor().AddHubOptions(options =>
 {
     options.ClientTimeoutInterval = TimeSpan.FromSeconds(60);
-    options.EnableDetailedErrors = true;
+    // Detailed errors send exception messages to the browser, so only turn them on for local development.
+    options.EnableDetailedErrors = builder.Environment.IsDevelopment();
     options.HandshakeTimeout = TimeSpan.FromSeconds(30);
     options.KeepAliveInterval = TimeSpan.FromSeconds(10);
     options.MaximumParallelInvocationsPerClient = 4;
     options.MaximumReceiveMessageSize = 64 * 1024;
     options.StreamBufferCapacity = 10;
-    if (builder.Environment.IsDevelopment())
-    {
-        options.EnableDetailedErrors = true;
-    }
-
 });
+
+// Lets the host page answer unknown addresses with a 404 status.
+builder.Services.AddSingleton(new PageRoutes(typeof(Portfolio.UI.Pages.App).Assembly));
 
 builder.Services.AddSingleton<IMapDataAccess, MapDataAccess>();
 builder.Services.AddSingleton<IMintDataAccess, MintDataAccess>();

@@ -2,6 +2,15 @@
 @using Microsoft.AspNetCore.Components.Web
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @namespace Portfolio.UI.Pages
+@inject Portfolio.UI.Routing.PageRoutes PageRoutes
+@{
+    // The page itself renders later in the Blazor circuit, which shows "Page Not Found" for an unknown address.
+    // Only this response can carry the 404 status that tells browsers and search engines the page doesn't exist.
+    if (!PageRoutes.IsKnown(HttpContext.Request.Path))
+    {
+        HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+    }
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -66,7 +75,12 @@
 <body data-plugin-page-transition>
     <component type="typeof(App)" render-mode="Server" />
 
-    <div id="blazor-error-ui">
+    @* Blazor shows this bar when the connection to the server fails or the page hits an error it can't recover from. *@
+    <div id="blazor-error-ui" role="alert">
+        <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+        Something went wrong and this page stopped responding.
+        <a href="" class="reload">Reload the page</a>
+        <a class="dismiss" role="button" aria-label="Dismiss">&times;</a>
     </div>
 
     <script src="_framework/blazor.server.js"></script>

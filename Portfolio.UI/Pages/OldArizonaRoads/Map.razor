@@ -3,13 +3,17 @@
 @namespace Portfolio.UI.Pages
 @using Portfolio.UI.Components
 
-@if (MapDetail == null)
+@if (!_loaded)
 {
     <div class="container">
         <div class="row">
             <LoadingIndicator Text="Loading map…" />
         </div>
     </div>
+}
+else if (MapDetail == null)
+{
+    <PageNotFound Title="Map Not Found" Message="We're sorry, but there's no map at this address. It may have been removed, or the link may be wrong." />
 }
 else if (string.IsNullOrWhiteSpace(MapDetail.Url))
 {

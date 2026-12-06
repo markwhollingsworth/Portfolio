@@ -59,7 +59,18 @@
 			</div>
 		</header>
         <div>
-            @Body
+            @* A page that throws shows the 500 message here, keeping the header and footer working, instead of freezing. *@
+            <ErrorBoundary @ref="_errorBoundary">
+                <ChildContent>
+                    @Body
+                </ChildContent>
+                <ErrorContent>
+                    <div class="container py-5" id="pageError">
+                        <PageTitle>Unexpected Error | Mark Hollingsworth</PageTitle>
+                        <ServerError OnRetry="Retry" />
+                    </div>
+                </ErrorContent>
+            </ErrorBoundary>
         </div>
         <footer id="footer" class="footer-texts-more-lighten">
             <div class="container">
@@ -149,4 +160,12 @@
 @code {
     /// <summary>Google Maps search for the footer's location.</summary>
     public const string LocationMapUrl = "https://www.google.com/maps/search/?api=1&query=West+Hartford%2C+CT";
+
+    private ErrorBoundary? _errorBoundary;
+
+    /// <summary>Navigating gives the layout a new page, so an error on the last page shouldn't hide this one.</summary>
+    protected override void OnParametersSet() => _errorBoundary?.Recover();
+
+    /// <summary>Renders the failed page again from scratch.</summary>
+    private void Retry() => _errorBoundary?.Recover();
 }
