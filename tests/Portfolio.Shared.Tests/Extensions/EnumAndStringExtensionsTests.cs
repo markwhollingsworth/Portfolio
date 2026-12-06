@@ -55,4 +55,25 @@ public class StringExtensionsTests
 
         Assert.Equal(0, input.ToInt32());
     }
+
+    [Theory]
+    [InlineData("1970 Casa Grande and vicinity map", "1970 Casa Grande And Vicinity Map")]
+    [InlineData("official highway map", "Official Highway Map")]
+    [InlineData("federal-aid highway system", "Federal-Aid Highway System")]
+    [InlineData("roads (revised) and/or trails", "Roads (Revised) And/Or Trails")]
+    [InlineData("ADOT map of U.S. routes", "ADOT Map Of U.S. Routes")]
+    [InlineData("the 1950s  in   review", "The 1950s  In   Review")]
+    [InlineData("Arizona's roads", "Arizona's Roads")]
+    public void ToTitleWords_CapitalizesEachWord_AndKeepsTheRest(string input, string expected)
+    {
+        Assert.Equal(expected, input.ToTitleWords());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void ToTitleWords_ReturnsEmpty_ForNullOrEmpty(string? input)
+    {
+        Assert.Equal(string.Empty, input.ToTitleWords());
+    }
 }

@@ -34,6 +34,21 @@ public class MapSearchTests : UiTestContext
         cut.FindAll("article h2 a").Select(a => a.TextContent.Trim()).ToArray();
 
     [Fact]
+    public void Results_ShowTitleCaseTitles_AndArizonaSpelledOutWithItsIcon()
+    {
+        var cut = RenderWith([new MapModel { Id = 4, Year = "1970", State = "AZ", Description = "Casa Grande and vicinity map" }]);
+
+        Search(cut, "1970");
+
+        Assert.Equal(["1970 Casa Grande And Vicinity Map"], Titles(cut));
+        var state = cut.Find("article .map-state");
+        Assert.Equal("Arizona", state.TextContent.Trim());
+        Assert.NotNull(state.QuerySelector("svg.state-icon-arizona"));
+        Assert.Null(state.QuerySelector(".fa-folder"));
+        Assert.Equal("1970 Casa Grande And Vicinity Map", cut.Find("article img").GetAttribute("alt"));
+    }
+
+    [Fact]
     public void BeforeSearching_ShowsPrompt()
     {
         var cut = RenderWith(Maps(3));

@@ -118,7 +118,7 @@
                                                 <div class="post-meta">
                                                     <p>@MapModel.GetMapDescription(map)</p>
                                                     <span><i class="far fa-calendar"></i> @MapModel.GetMapDate(map)</span>
-                                                    <span><i class="far fa-folder"></i> @map.State</span>
+                                                    <span class="map-state"><StateIcon State="@map.State" /> @MapModel.GetStateName(map.State)</span>
                                                     @if (!string.IsNullOrEmpty(map.Source))
                                                     {
                                                         <span><i class="far fa-building"></i> @map.Source</span>

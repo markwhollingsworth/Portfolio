@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using Portfolio.Shared.Extensions;
 using Portfolio.Shared.Models;
 
 namespace Portfolio.UI.Components
@@ -19,7 +20,12 @@ namespace Portfolio.UI.Components
 
         private bool _isMapLoaded = false;
 
-        private string GetFullDescription() => $"{Map?.Month?.Trim()} {Map?.Year?.Trim()} {Map?.State?.Trim()} {Map?.Description?.Trim()}";
+        /// <summary>The page heading, e.g. "1970 Arizona Casa Grande And Vicinity Map".</summary>
+        private string GetFullDescription() =>
+            string.Join(' ', new[] { Map?.Month, Map?.Year, MapModel.GetStateName(Map?.State), Map?.Description }
+                .Select(part => part?.Trim())
+                .Where(part => !string.IsNullOrEmpty(part)))
+            .ToTitleWords();
 
         /// <summary>
         /// Splits the long description into paragraphs at blank lines, so each one renders as its own &lt;p&gt;.

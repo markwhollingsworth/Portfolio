@@ -35,7 +35,6 @@ builder.Services.AddSingleton<IDenominationDataAccess, DenominationDataAccess>()
 builder.Services.AddSingleton<ICollectibleDataAccess, CollectibleDataAccess>();
 builder.Services.AddSingleton<IGradingCompanyDataAccess, GradingCompanyDataAccess>();
 builder.Services.AddSingleton<IPortfolioService, PortfolioService>();
-builder.Services.AddSingleton<HttpClient>();
 
 // Photographs live in Azure Blob Storage; the owner manages them at /photography/manage.
 builder.Services.AddSingleton(TimeProvider.System);

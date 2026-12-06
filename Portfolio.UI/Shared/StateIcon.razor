@@ -1,0 +1,20 @@
+@namespace Portfolio.UI.Pages
+
+@* A map's state as an icon: Arizona's outline for Arizona maps, a folder for anything else. *@
+@if (MapModel.IsArizona(State))
+{
+    <svg class="state-icon state-icon-arizona" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
+        <polygon fill="currentColor"
+                 points="4.6,0 22.1,0 22.1,24 15,24 1.9,19.1 2.2,18.1 3.1,17.6 2.9,16.8 2.2,15.2 3,14 2.9,12.7 4.3,11.4 3.4,10.8 2.5,9 2.7,7.7 2.4,4.8 2.2,3.8 3.4,3.6 4.6,3.4" />
+    </svg>
+}
+else
+{
+    <i class="far fa-folder" aria-hidden="true"></i>
+}
+
+@code {
+    /// <summary>The map's state, as stored ("AZ") or spelled out ("Arizona").</summary>
+    [Parameter]
+    public string? State { get; set; }
+}

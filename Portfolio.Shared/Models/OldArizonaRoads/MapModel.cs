@@ -1,4 +1,6 @@
-﻿namespace Portfolio.Shared.Models
+﻿using Portfolio.Shared.Extensions;
+
+namespace Portfolio.Shared.Models
 {
     public class MapModel
     {
@@ -44,14 +46,40 @@
 
         public static string GetMapLink(int id) => $"/map/{id}";
 
+        /// <summary>The map's date and description with every word capitalized, e.g. "1970 Casa Grande And Vicinity Map".</summary>
         public static string GetMapTitle(MapModel map)
         {
             var date = string.IsNullOrWhiteSpace(map.Month)
-                ? $"{map.Year}"
-                : $"{map.Month} {map.Year}";
+                ? $"{map.Year?.Trim()}"
+                : $"{map.Month.Trim()} {map.Year?.Trim()}";
 
-            return $"{date} {map.Description}";
+            return $"{date} {map.Description?.Trim()}".Trim().ToTitleWords();
         }
+
+        /// <summary>The full state name for a postal abbreviation ("AZ" becomes "Arizona"). Anything else is returned trimmed.</summary>
+        public static string GetStateName(string? state)
+        {
+            var trimmed = state?.Trim() ?? string.Empty;
+            return StateNames.TryGetValue(trimmed, out var name) ? name : trimmed;
+        }
+
+        /// <summary>True when the map is of Arizona, whether its state is stored as "AZ" or "Arizona".</summary>
+        public static bool IsArizona(string? state) => GetStateName(state).Equals("Arizona", StringComparison.OrdinalIgnoreCase);
+
+        private static readonly Dictionary<string, string> StateNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["AL"] = "Alabama", ["AK"] = "Alaska", ["AZ"] = "Arizona", ["AR"] = "Arkansas", ["CA"] = "California",
+            ["CO"] = "Colorado", ["CT"] = "Connecticut", ["DE"] = "Delaware", ["DC"] = "District of Columbia", ["FL"] = "Florida",
+            ["GA"] = "Georgia", ["HI"] = "Hawaii", ["ID"] = "Idaho", ["IL"] = "Illinois", ["IN"] = "Indiana",
+            ["IA"] = "Iowa", ["KS"] = "Kansas", ["KY"] = "Kentucky", ["LA"] = "Louisiana", ["ME"] = "Maine",
+            ["MD"] = "Maryland", ["MA"] = "Massachusetts", ["MI"] = "Michigan", ["MN"] = "Minnesota", ["MS"] = "Mississippi",
+            ["MO"] = "Missouri", ["MT"] = "Montana", ["NE"] = "Nebraska", ["NV"] = "Nevada", ["NH"] = "New Hampshire",
+            ["NJ"] = "New Jersey", ["NM"] = "New Mexico", ["NY"] = "New York", ["NC"] = "North Carolina", ["ND"] = "North Dakota",
+            ["OH"] = "Ohio", ["OK"] = "Oklahoma", ["OR"] = "Oregon", ["PA"] = "Pennsylvania", ["RI"] = "Rhode Island",
+            ["SC"] = "South Carolina", ["SD"] = "South Dakota", ["TN"] = "Tennessee", ["TX"] = "Texas", ["UT"] = "Utah",
+            ["VT"] = "Vermont", ["VA"] = "Virginia", ["WA"] = "Washington", ["WV"] = "West Virginia", ["WI"] = "Wisconsin",
+            ["WY"] = "Wyoming",
+        };
 
         #endregion Methods
     }

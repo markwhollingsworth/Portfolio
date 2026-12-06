@@ -18,8 +18,8 @@ window.downloadFile = function (url, filename) {
 
 };
 
-// Initialize About page plugins
-interop.initializeAboutPagePlugins = function() {
+// Initialize Resume page plugins
+interop.initializeResumePagePlugins = function() {
     try {
         
         // Check if theme is loaded
@@ -198,9 +198,9 @@ interop.initializeAboutPagePlugins = function() {
         // Trigger scroll event once to set initial active state
         $(window).trigger('scroll');
 
-        console.log('About page plugins initialized successfully');
+        console.log('Resume page plugins initialized successfully');
     } catch (error) {
-        console.error('Error initializing About page plugins:', error);
+        console.error('Error initializing Resume page plugins:', error);
     }
 };
 

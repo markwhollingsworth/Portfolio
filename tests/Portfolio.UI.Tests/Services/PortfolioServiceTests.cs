@@ -1,8 +1,3 @@
-using System.Net;
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
-using Microsoft.Extensions.Configuration;
 using Portfolio.Shared.Enums;
 using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Interfaces.Collectibles;
@@ -20,15 +15,8 @@ public class PortfolioServiceTests
     private readonly IMapDataAccess _maps = Substitute.For<IMapDataAccess>();
     private readonly IMintDataAccess _mints = Substitute.For<IMintDataAccess>();
     private readonly IGradingCompanyDataAccess _gradingCompanies = Substitute.For<IGradingCompanyDataAccess>();
-    private readonly StubHandler _http = new();
 
-    private PortfolioService CreateService(string? resumeUrl = "https://example.test/resume.docx")
-    {
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ResumeUrl"] = resumeUrl })
-            .Build();
-        return new PortfolioService(new HttpClient(_http), config, _collectibles, _denominations, _maps, _mints, _gradingCompanies);
-    }
+    private PortfolioService CreateService() => new(_collectibles, _denominations, _maps, _mints, _gradingCompanies);
 
     [Fact]
     public async Task AddCollectibleAsync_SavesRequest()
@@ -101,82 +89,6 @@ public class PortfolioServiceTests
         await CreateService().SearchMapsAsync(null);
 
         await _maps.Received(1).SearchMapsAsync("");
-    }
-
-    [Fact]
-    public async Task ConvertDocumentToHtmlAsync_DownloadsConfiguredDocument_AndConvertsToHtml()
-    {
-        _http.Content = CreateDocx("Experience");
-
-        var html = (await CreateService().ConvertDocumentToHtmlAsync("ResumeUrl")).Value;
-
-        Assert.Equal("https://example.test/resume.docx", _http.LastRequest!.RequestUri!.ToString());
-        Assert.Contains("<html", html);
-        Assert.Contains("Experience", html);
-    }
-
-    [Fact]
-    public async Task ConvertDocumentToHtmlAsync_ReturnsFailureMessage_WhenDocumentIsInvalid()
-    {
-        _http.Content = "not a word document"u8.ToArray();
-
-        var html = await CreateService().ConvertDocumentToHtmlAsync("ResumeUrl");
-
-        Assert.Equal("Failed to load resume.  Please try again later.", html.Value);
-    }
-
-    [Fact]
-    public async Task ConvertDocumentToHtmlAsync_ReturnsFailureMessage_WhenDownloadFails()
-    {
-        _http.Throw = new HttpRequestException("offline");
-
-        var html = await CreateService().ConvertDocumentToHtmlAsync("ResumeUrl");
-
-        Assert.Equal("Failed to load resume.  Please try again later.", html.Value);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    public async Task ConvertDocumentToHtmlAsync_ReturnsFailureMessage_WithoutRequest_WhenKeyIsBlank(string key)
-    {
-        var html = await CreateService().ConvertDocumentToHtmlAsync(key);
-
-        Assert.Equal("Failed to load resume.  Please try again later.", html.Value);
-        Assert.Null(_http.LastRequest);
-    }
-
-    private static byte[] CreateDocx(string text)
-    {
-        using var stream = new MemoryStream();
-        using (var doc = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
-        {
-            var main = doc.AddMainDocumentPart();
-            main.Document = new Document(new Body(new Paragraph(new Run(new Text(text)))));
-            main.Document.Save();
-            // The HTML converter expects the style and settings parts that Word always writes.
-            var styles = main.AddNewPart<StyleDefinitionsPart>();
-            styles.Styles = new Styles();
-            styles.Styles.Save();
-            var settings = main.AddNewPart<DocumentSettingsPart>();
-            settings.Settings = new Settings();
-            settings.Settings.Save();
-        }
-        return stream.ToArray();
-    }
-
-    private sealed class StubHandler : HttpMessageHandler
-    {
-        public byte[] Content { get; set; } = [];
-        public Exception? Throw { get; set; }
-        public HttpRequestMessage? LastRequest { get; private set; }
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            LastRequest = request;
-            if (Throw != null) throw Throw;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Content) });
-        }
     }
 
     [Fact]

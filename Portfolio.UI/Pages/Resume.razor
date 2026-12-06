@@ -1,20 +1,247 @@
 ﻿@page "/resume"
-@inject IPortfolioService PortfolioService
+@inject IConfiguration Configuration
 @namespace Portfolio.UI.Pages
 
-<div class="container">
-    @if (IsLoading)
-    {
-        <div class="col-sm col-md col-lg col-xl">
-            <LoadingIndicator Text="Loading resume…" />
+<div class="body green-root">
+    <div role="main" class="main">
+        <div id="about-me">
+            <section class="section section-no-border bg-transparent custom-xs-bg-size-cover m-0">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-4 position-relative custom-sm-margin-bottom-1">
+                            <img src="https://numismatiststorage.blob.core.windows.net/general/1675634879009.jfif" class="img-fluid custom-border custom-image-position-2 custom-box-shadow-4" alt="Mark Hollingsworth Headshot" />
+                        </div>
+                        <div class="col-lg-6 col-xl-5">
+                            <h1 class="text-color-primary custom-font-size-1">Mark Hollingsworth</h1>
+                            <p class="text-color-dark font-weight-normal custom-font-size-3">Senior C#/.NET Full Stack Developer at Brinks Home Security</p>
+                            <span class="custom-about-me-infos">
+                                <span class="custom-text-color-2 text-uppercase">Greater Hartford Area</span>
+                                <span class="custom-text-color-2 text-uppercase mb-3">Information Technology &amp; Services</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <ul class="social-icons custom-social-icons">
+                    <li class="social-icons-facebook">
+                        <a href="https://www.facebook.com/mark.hollingsworth.fun/" class="no-footer-css" target="_blank" title="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                    </li>
+                    <li class="social-icons social-icons-linkedin">
+                        <a href="https://www.linkedin.com/in/markwarrenhollingsworth/" class="no-footer-css" target="_blank" title="LinkedIn">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                    </li>
+                    <li class="social-icons social-icons-github">
+                        <a href="https://github.com/markwhollingsworth/" class="no-footer-css" target="_blank" title="Github">
+                            <i class="fab fa-github"></i>
+                        </a>
+                    </li>
+                </ul>
+                <div class="container">
+                    <div class="row justify-content-end">
+                        <div class="col-lg-3 text-center p-0">
+                            <a data-hash href="#say-hello" class="text-decoration-none">
+                                <span class="custom-nav-button text-color-dark">
+                                    <i class="icon-earphones-alt icons text-color-primary"></i>
+                                    Contact Information
+                                </span>
+                            </a>
+                        </div>
+                        <div class="col-lg-2 text-center p-0">
+                            <a href="mailto:markhollingsworth85@gmail.com" class="text-decoration-none">
+                                <span class="custom-nav-button text-color-dark">
+                                    <i class="icon-envelope-open icons text-color-primary"></i>
+                                    Send Message
+                                </span>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 text-center p-0">
+                            @if (!string.IsNullOrEmpty(_resumeUrl))
+                            {
+                                <a @onclick="DownloadResume"
+                                   @onclick:preventDefault="true"
+                                   href="#"
+                                   class="text-decoration-none"
+                                   style="cursor: pointer;">
+                                    <span class="custom-nav-button text-color-dark">
+                                        @if (_isDownloading)
+                                        {
+                                            <i class="fas fa-spinner fa-spin icons text-color-primary"></i>
+                                            <span>Downloading...</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="icon-cloud-download icons text-color-primary"></i>
+                                            <span>Download Resume</span>
+                                        }
+                                    </span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-decoration-none opacity-50">
+                                    <span class="custom-nav-button text-color-dark">
+                                        <i class="icon-cloud-download icons text-color-primary"></i>
+                                        Download Resume (Unavailable)
+                                    </span>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section section-no-border bg-color-light m-0">
+                <div class="container">
+                    <div class="row">
+                        <div class="col">
+                            <h2 class="mb-3 text-primary">About Me</h2>
+                            <p>
+                                I am a seasoned <strong>Full Stack .NET Developer</strong> with 14+ years of hands‑on experience delivering secure, scalable business applications across home security, utilities, fintech, healthcare, and transportation.
+                                Since beginning my professional journey in 2012, I’ve worked across the full development lifecycle—designing intuitive front‑end interfaces, architecting robust back‑end systems,
+                                and delivering solutions that balance performance, maintainability, and business value.
+                            </p> <p>
+                                I hold a <strong>Bachelor of Science in Applied Computing</strong> from
+                                <strong>Arizona State University</strong>, where I developed a strong foundation in software engineering, problem‑solving, and systems thinking. Born and raised in Arizona, I spent
+                                37 years in the Southwest before relocating to <strong>West Hartford, Connecticut</strong>, where I now live and continue to grow both personally and professionally.
+                            </p>
+                            <p>
+                                My technical strengths include C#/.NET, ASP.NET MVC, Blazor, Vue.js, REST APIs, SQL Server, Entity Framework, Dapper, Azure Functions, microservices, and automated background processing. I’m passionate about clean architecture,
+                                thoughtful UI/UX, and building applications that feel as good to use as they do to maintain.
+                            </p>
+                            <p class="mb-0">
+                                At 40, I bring a blend of experience, curiosity, and steady professionalism to every project. I enjoy collaborating with teams, mentoring developers, and continually
+                                exploring new technologies that push my craft forward.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
-    }
-    else
-    {
-        <div class="row">
-            <div class="col-12">
-                @ResumeHtml
+
+        <section id="experience" class="section section-secondary section-no-border m-0">
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Experience</h2>
+                        <section class="timeline custom-timeline" id="timeline">
+                            <div class="timeline-body">
+                                @foreach (var job in Jobs)
+                                {
+                                    <article class="timeline-box right custom-box-shadow-2">
+                                        <div class="row">
+                                            <div class="experience-info col-lg-3 col-sm-5 bg-color-primary">
+                                                <span class="from text-color-light text-uppercase">
+                                                    From
+                                                    <span class="font-weight-semibold">@job.Start.ToString("MMM yyyy")</span>
+                                                </span>
+                                                <span class="to text-color-light text-uppercase">
+                                                    To
+                                                    <span class="font-weight-semibold">@(job.End?.ToString("MMM yyyy") ?? "Present")</span>
+                                                </span>
+                                                <p class="text-color-light">@CalculateDuration(job.Start, job.End)</p>
+                                                <span class="company text-color-light font-weight-semibold">
+                                                    @if (job.CompanyUrl is not null)
+                                                    {
+                                                        <a href="@job.CompanyUrl" target="_blank" rel="noopener" class="text-color-light">@job.Company</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @job.Company
+                                                    }
+                                                    <span class="company-location text-color-light font-weight-normal text-uppercase">@job.Location</span>
+                                                </span>
+                                            </div>
+                                            <div class="experience-description col-lg-9 col-sm-7 bg-color-light">
+                                                <h4 class="text-color-dark font-weight-semibold">@job.Title</h4>
+                                                <ul class="custom-experience-list custom-text-color-2">
+                                                    @foreach (var highlight in job.Highlights)
+                                                    {
+                                                        <li>@highlight</li>
+                                                    }
+                                                </ul>
+                                                @if (!string.IsNullOrEmpty(job.Technologies))
+                                                {
+                                                    <p class="custom-text-color-2 mb-0"><strong>Technologies:</strong> @job.Technologies</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                                <div class="timeline-bar"></div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
             </div>
-        </div>
-    }
+        </section>
+
+        <section id="education" class="section section-no-border bg-color-light m-0">
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <h2 class="text-color-quaternary text-uppercase font-weight-extra-bold m-0">Education</h2>
+                        <div class="row">
+                            <div class="col-lg-4 col-sm-6 pb-4">
+                                <div class="custom-box-details-2 bg-color-light custom-box-shadow-3">
+                                    <i class="icon-graduation icons text-color-primary"></i>
+                                    <h4 class="font-weight-semibold text-color-dark m-0">
+                                        <a href="https://www.asu.edu/" target="_blank">
+                                            Arizona State University
+                                        </a>
+                                    </h4>
+                                    <p class="custom-text-color-2 mb-1">BS Applied Computing</p>
+                                    <strong class="text-color-primary">2006-2012</strong>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-6 pb-4">
+                                <div class="custom-box-details-2 bg-color-light custom-box-shadow-3">
+                                    <i class="icon-graduation icons text-color-primary"></i>
+                                    <h4 class="font-weight-semibold text-color-dark m-0">
+                                        <a href="https://www.gccaz.edu/" target="_blank">
+                                            Glendale Community College
+                                        </a>
+                                    </h4>
+                                    <p class="custom-text-color-2 mb-1">Coursework</p>
+                                    <strong class="text-color-primary">2004-2006</strong>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-6 pb-4">
+                                <div class="custom-box-details-2 bg-color-light custom-box-shadow-3">
+                                    <i class="icon-graduation icons text-color-primary"></i>
+                                    <h4 class="font-weight-semibold text-color-dark m-0">
+                                        <a href="https://mrhs.dvusd.org/" target="_blank">
+                                            Mountain Ridge High School
+                                        </a>
+                                    </h4>
+                                    <p class="custom-text-color-2 mb-1">High School Diploma</p>
+                                    <strong class="text-color-primary">2000-2004</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="section section-no-border bg-color-light m-0">
+            <div class="container">
+                <h2 class="text-color-dark text-uppercase font-weight-extra-bold">Skills</h2>
+                <div class="row">
+                    @foreach (var group in SkillGroups)
+                    {
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <h5 class="text-color-primary font-weight-semibold mb-2">@group.Name</h5>
+                            <div class="custom-skill-tags">
+                                @foreach (var skill in group.Skills)
+                                {
+                                    <span>@skill</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
 </div>
