@@ -103,31 +103,30 @@ namespace Portfolio.UI.Pages
             }
         }
 
+        /// <summary>True once the lookup found nothing for this address, so the page shows "not found" instead of empty details.</summary>
+        public bool NotFound { get; private set; }
+
+        /// <summary>
+        /// Loads the collectible and its lookups. A failure is not caught here: it reaches the layout's error
+        /// boundary, which shows the error message rather than an empty page that looks like a missing item.
+        /// </summary>
         private async Task LoadCollectibleAsync()
         {
-            try
-            {
-                var result = await PortfolioService.GetCollectibleByIdAsync(Id, (CollectibleType)CollectibleType);
+            var result = await PortfolioService.GetCollectibleByIdAsync(Id, (CollectibleType)CollectibleType);
 
-                if (result != null)
-                {
-                    GradingCompany = result.GradingCompanyId.HasValue ? await PortfolioService.GetGradingCompanyByIdAsync(result.GradingCompanyId.Value) : null;
-                    Mint = result.MintId.HasValue ? await PortfolioService.GetMintByIdAsync(result.MintId.Value) : null;
-                    Denomination = result.DenominationId.HasValue ? await PortfolioService.GetDenominationByIdAsync(result.DenominationId.Value) : null;
-                    Images = (await PortfolioService.GetCollectibleImagesAsync(result.Id) ?? []).ToList();
-                    SelectedImage = Images.FirstOrDefault();
-
-                    Collectible = result;
-                }
-                else
-                {
-                    Collectible = new CollectibleModel { Description = string.Empty };
-                }
-            }
-            catch (Exception)
+            if (result == null)
             {
-                Collectible = new CollectibleModel { Description = string.Empty };
+                NotFound = true;
+                return;
             }
+
+            GradingCompany = result.GradingCompanyId.HasValue ? await PortfolioService.GetGradingCompanyByIdAsync(result.GradingCompanyId.Value) : null;
+            Mint = result.MintId.HasValue ? await PortfolioService.GetMintByIdAsync(result.MintId.Value) : null;
+            Denomination = result.DenominationId.HasValue ? await PortfolioService.GetDenominationByIdAsync(result.DenominationId.Value) : null;
+            Images = (await PortfolioService.GetCollectibleImagesAsync(result.Id) ?? []).ToList();
+            SelectedImage = Images.FirstOrDefault();
+
+            Collectible = result;
         }
 
         /// <summary>Uploads photos chosen by the signed-in owner and adds them to the gallery.</summary>

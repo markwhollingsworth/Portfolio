@@ -94,24 +94,15 @@ public class ItemTests : UiTestContext
     }
 
     [Fact]
-    public void MissingCollectible_RendersEmptyDetails()
+    public void MissingCollectible_ShowsNotFound_InsteadOfEmptyDetails()
     {
         Portfolio.GetCollectibleByIdAsync(Arg.Any<int>(), Arg.Any<CollectibleType>()).Returns((CollectibleModel?)null);
 
         var cut = RenderItem();
 
-        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("h1").TextContent));
-    }
-
-    [Fact]
-    public void ServiceFailure_RendersEmptyDetails()
-    {
-        Portfolio.GetCollectibleByIdAsync(Arg.Any<int>(), Arg.Any<CollectibleType>())
-            .Returns<CollectibleModel?>(_ => throw new InvalidOperationException("db down"));
-
-        var cut = RenderItem();
-
-        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("h1").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("404 - Collectible Not Found", cut.Find("h1").TextContent));
+        Assert.Empty(cut.FindAll(".product-thumb-info-list, #mainImage"));
+        Portfolio.DidNotReceive().GetCollectibleImagesAsync(Arg.Any<int>());
     }
 
     [Fact]
@@ -270,7 +261,7 @@ public class ItemTests : UiTestContext
 
         var cut = RenderItem();
 
-        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("h1").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("404 - Collectible Not Found", cut.Find("h1").TextContent));
         Assert.Empty(cut.FindAll("#deleteCollectible"));
     }
 

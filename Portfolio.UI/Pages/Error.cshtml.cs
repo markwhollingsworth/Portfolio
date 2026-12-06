@@ -23,5 +23,8 @@ namespace Portfolio.UI.Pages
         {
             RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
         }
+
+        /// <summary>The exception handler re-runs a failed request with its own method, so a failed form post lands here.</summary>
+        public void OnPost() => OnGet();
     }
 }

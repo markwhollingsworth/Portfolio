@@ -224,6 +224,28 @@ public class ErrorModelTests
         Assert.Equal(activity.Id, model.RequestId);
     }
 
+    [Fact]
+    public void OnPost_AlsoRecordsTheRequestId_ForFailedFormPosts()
+    {
+        var previous = Activity.Current;
+        Activity.Current = null;
+        try
+        {
+            var model = new ErrorModel(NullLogger<ErrorModel>.Instance)
+            {
+                PageContext = new PageContext { HttpContext = new DefaultHttpContext { TraceIdentifier = "post-456" } },
+            };
+
+            model.OnPost();
+
+            Assert.Equal("post-456", model.RequestId);
+        }
+        finally
+        {
+            Activity.Current = previous;
+        }
+    }
+
     [Theory]
     [InlineData(null, false)]
     [InlineData("", false)]
