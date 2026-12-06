@@ -70,127 +70,14 @@
 
                     <div class="row">
                         <div class="col-lg-7 mb-4 mb-lg-0">
-                            <h2 class="text-color-dark font-weight-bold text-5-5 mb-3">Details</h2>
-                            <div class="row">
-                                <div class="form-group col-12">
-                                    <label class="form-label" for="description">Description <span class="text-color-danger">*</span></label>
-                                    <InputText id="description" class="form-control h-auto py-2" @bind-Value="_request.Description" placeholder="e.g. 1921-P Morgan Dollar MS63 PCGS" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="form-group col-6 col-md-4">
-                                    <label class="form-label" for="year">Year</label>
-                                    <InputText id="year" class="form-control h-auto py-2" inputmode="numeric" @bind-Value="_request.Year" />
-                                </div>
-                                <div class="form-group col-6 col-md-4">
-                                    <label class="form-label" for="quantity">Quantity <span class="text-color-danger">*</span></label>
-                                    <InputNumber id="quantity" class="form-control h-auto py-2" min="1" inputmode="numeric" @bind-Value="_request.PurchaseDetail.Quantity" />
-                                </div>
-                                <div class="form-group col-12 col-md-4">
-                                    <label class="form-label" for="grade">Grade</label>
-                                    <InputText id="grade" class="form-control h-auto py-2" placeholder="e.g. MS65 RD" @bind-Value="_request.Grade" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="form-group col-md-4">
-                                    <label class="form-label" for="mint">Mint</label>
-                                    <div class="custom-select-1">
-                                        <InputSelect id="mint" class="form-select form-control h-auto py-2" @bind-Value="_request.MintId">
-                                            <option value="">—</option>
-                                            @foreach (var mint in _mints)
-                                            {
-                                                <option value="@mint.Id">@mint.Name (@mint.Abbreviation)</option>
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label" for="denomination">Denomination</label>
-                                    <div class="custom-select-1">
-                                        <InputSelect id="denomination" class="form-select form-control h-auto py-2" @bind-Value="_request.DenominationId">
-                                            <option value="">—</option>
-                                            @foreach (var denomination in _denominations)
-                                            {
-                                                <option value="@denomination.Id">@denomination.Description</option>
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label" for="gradingCompany">Grading company</label>
-                                    <div class="custom-select-1">
-                                        <InputSelect id="gradingCompany" class="form-select form-control h-auto py-2" @bind-Value="_request.GradingCompanyId">
-                                            <option value="">—</option>
-                                            @foreach (var grader in _gradingCompanies)
-                                            {
-                                                <option value="@grader.Id">@grader.Abbreviation</option>
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h2 class="text-color-dark font-weight-bold text-5-5 mt-3 mb-3">Purchase</h2>
-                            <div class="row">
-                                <div class="form-group col-12 col-md-6">
-                                    <label class="form-label" for="purchaseDate">Purchase date</label>
-                                    <InputText id="purchaseDate" type="date" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.Date" />
-                                </div>
-                                <div class="form-group col-12 col-md-6">
-                                    <label class="form-label" for="subtotal">Price paid</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">$</span>
-                                        <InputNumber id="subtotal" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Subtotal" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="form-group col-6">
-                                    <label class="form-label" for="shipping">Shipping</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">$</span>
-                                        <InputNumber id="shipping" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Shipping" />
-                                    </div>
-                                </div>
-                                <div class="form-group col-6">
-                                    <label class="form-label" for="tax">Tax</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">$</span>
-                                        <InputNumber id="tax" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.PurchaseDetail.Tax" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="form-group col-12 col-md-5">
-                                    <label class="form-label" for="sellerName">Seller</label>
-                                    <InputText id="sellerName" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.SellerName" />
-                                </div>
-                                <div class="form-group col-12 col-md-7">
-                                    <label class="form-label" for="sellerAddress">Seller address</label>
-                                    <InputText id="sellerAddress" class="form-control h-auto py-2" @bind-Value="_request.PurchaseDetail.SellerAddress" />
-                                </div>
-                            </div>
+                            <CollectibleDetailsFields Model="_request" Mints="_mints" Denominations="_denominations" GradingCompanies="_gradingCompanies" />
                         </div>
 
                         <div class="col-lg-5">
                             <div class="card border-width-3 border-radius-0 border-color-hover-dark">
                                 <div class="card-body">
                                     <h4 class="font-weight-bold text-uppercase text-4 mb-3">Listing</h4>
-                                    <div class="form-check form-switch mb-3">
-                                        <InputCheckbox id="isForSale" class="form-check-input" role="switch" @bind-Value="_request.IsForSale" />
-                                        <label class="form-check-label text-color-dark" for="isForSale">For sale</label>
-                                        <small class="d-block text-muted">Items not for sale show in the collection without Add to Cart.</small>
-                                    </div>
-                                    @if (_request.IsForSale)
-                                    {
-                                        <div class="form-group">
-                                            <label class="form-label" for="listPrice">List price</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text">$</span>
-                                                <InputNumber id="listPrice" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="_request.ListPrice" />
-                                            </div>
-                                        </div>
-                                    }
+                                    <CollectibleListingFields Model="_request" />
 
                                     <PhotoPicker @ref="_photoPicker" InputId="photos" Disabled="_saving" OnChange="PhotosChosen" />
 

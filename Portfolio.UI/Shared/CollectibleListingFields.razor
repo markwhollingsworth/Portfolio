@@ -1,0 +1,24 @@
+@namespace Portfolio.UI.Pages
+@using Portfolio.Shared.Requests.Collectibles
+
+@* The For sale switch and list price, shared by the Add and Edit pages. Place inside an EditForm. *@
+<div class="form-check form-switch mb-3">
+    <InputCheckbox id="isForSale" class="form-check-input" role="switch" @bind-Value="Model.IsForSale" />
+    <label class="form-check-label text-color-dark" for="isForSale">For sale</label>
+    <small class="d-block text-muted">Items not for sale show in the collection without Add to Cart.</small>
+</div>
+@if (Model.IsForSale)
+{
+    <div class="form-group">
+        <label class="form-label" for="listPrice">List price</label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <InputNumber id="listPrice" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="Model.ListPrice" />
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public AddCollectibleRequest Model { get; set; } = default!;
+}

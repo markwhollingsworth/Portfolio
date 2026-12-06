@@ -13,6 +13,8 @@ namespace Portfolio.UI.Services
         Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId);
         /// <summary>Deletes a coin with its photo records and purchase detail. Returns false if nothing was deleted.</summary>
         Task<bool> DeleteCollectibleAsync(int collectibleId);
+        Task<UpdateCollectibleRequest?> GetCollectibleForEditAsync(int collectibleId);
+        Task<bool> UpdateCollectibleAsync(UpdateCollectibleRequest request);
         Task<IEnumerable<CollectibleModel>?> GetAllCollectiblesAsync();
         Task<CollectibleModel?> GetCollectibleByIdAsync(int id, CollectibleType collectibleType);
         Task<PaginatedResult<CollectibleModel>?> GetCollectiblesAsync(SearchCriteria searchCriteria);

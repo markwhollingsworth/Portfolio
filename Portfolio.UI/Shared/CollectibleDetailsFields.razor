@@ -1,0 +1,119 @@
+@namespace Portfolio.UI.Pages
+@using Portfolio.Shared.Requests.Collectibles
+@using Portfolio.Shared.Models.Collectibles
+
+@* The details and purchase fields of a collectible, shared by the Add and Edit pages. Place inside an EditForm. *@
+<h2 class="text-color-dark font-weight-bold text-5-5 mb-3">Details</h2>
+<div class="row">
+    <div class="form-group col-12">
+        <label class="form-label" for="description">Description <span class="text-color-danger">*</span></label>
+        <InputText id="description" class="form-control h-auto py-2" @bind-Value="Model.Description" placeholder="e.g. 1921-P Morgan Dollar MS63 PCGS" />
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-6 col-md-4">
+        <label class="form-label" for="year">Year</label>
+        <InputText id="year" class="form-control h-auto py-2" inputmode="numeric" @bind-Value="Model.Year" />
+    </div>
+    <div class="form-group col-6 col-md-4">
+        <label class="form-label" for="quantity">Quantity <span class="text-color-danger">*</span></label>
+        <InputNumber id="quantity" class="form-control h-auto py-2" min="1" inputmode="numeric" @bind-Value="Model.PurchaseDetail.Quantity" />
+    </div>
+    <div class="form-group col-12 col-md-4">
+        <label class="form-label" for="grade">Grade</label>
+        <InputText id="grade" class="form-control h-auto py-2" placeholder="e.g. MS65 RD" @bind-Value="Model.Grade" />
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-4">
+        <label class="form-label" for="mint">Mint</label>
+        <div class="custom-select-1">
+            <InputSelect id="mint" class="form-select form-control h-auto py-2" @bind-Value="Model.MintId">
+                <option value="">—</option>
+                @foreach (var mint in Mints)
+                {
+                    <option value="@mint.Id">@mint.Name (@mint.Abbreviation)</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        <label class="form-label" for="denomination">Denomination</label>
+        <div class="custom-select-1">
+            <InputSelect id="denomination" class="form-select form-control h-auto py-2" @bind-Value="Model.DenominationId">
+                <option value="">—</option>
+                @foreach (var denomination in Denominations)
+                {
+                    <option value="@denomination.Id">@denomination.Description</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        <label class="form-label" for="gradingCompany">Grading company</label>
+        <div class="custom-select-1">
+            <InputSelect id="gradingCompany" class="form-select form-control h-auto py-2" @bind-Value="Model.GradingCompanyId">
+                <option value="">—</option>
+                @foreach (var grader in GradingCompanies)
+                {
+                    <option value="@grader.Id">@grader.Abbreviation</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+</div>
+
+<h2 class="text-color-dark font-weight-bold text-5-5 mt-3 mb-3">Purchase</h2>
+<div class="row">
+    <div class="form-group col-12 col-md-6">
+        <label class="form-label" for="purchaseDate">Purchase date</label>
+        <InputText id="purchaseDate" type="date" class="form-control h-auto py-2" @bind-Value="Model.PurchaseDetail.Date" />
+    </div>
+    <div class="form-group col-12 col-md-6">
+        <label class="form-label" for="subtotal">Price paid</label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <InputNumber id="subtotal" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="Model.PurchaseDetail.Subtotal" />
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-6">
+        <label class="form-label" for="shipping">Shipping</label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <InputNumber id="shipping" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="Model.PurchaseDetail.Shipping" />
+        </div>
+    </div>
+    <div class="form-group col-6">
+        <label class="form-label" for="tax">Tax</label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <InputNumber id="tax" class="form-control h-auto py-2" step="0.01" min="0" inputmode="decimal" @bind-Value="Model.PurchaseDetail.Tax" />
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-12 col-md-5">
+        <label class="form-label" for="sellerName">Seller</label>
+        <InputText id="sellerName" class="form-control h-auto py-2" @bind-Value="Model.PurchaseDetail.SellerName" />
+    </div>
+    <div class="form-group col-12 col-md-7">
+        <label class="form-label" for="sellerAddress">Seller address</label>
+        <InputText id="sellerAddress" class="form-control h-auto py-2" @bind-Value="Model.PurchaseDetail.SellerAddress" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public AddCollectibleRequest Model { get; set; } = default!;
+
+    [Parameter]
+    public IReadOnlyList<MintModel> Mints { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<DenominationModel> Denominations { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<GradingCompanyModel> GradingCompanies { get; set; } = [];
+}

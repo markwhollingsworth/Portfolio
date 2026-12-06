@@ -164,6 +164,28 @@ public class HandlerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task UpdateCollectibleHandler_SavesTheChanges(bool updated)
+    {
+        var request = new UpdateCollectibleRequest { Id = 202, Description = "1921 Peace Dollar" };
+        _collectibles.UpdateCollectibleAsync(request).Returns(updated);
+
+        Assert.Equal(updated, await new UpdateCollectibleHandler(_collectibles).Handle(new UpdateCollectibleCommand(request), Ct));
+        await _collectibles.Received(1).UpdateCollectibleAsync(request);
+    }
+
+    [Fact]
+    public async Task GetCollectibleForEditHandler_LoadsTheCoin_OrNull()
+    {
+        var request = new UpdateCollectibleRequest { Id = 202, Description = "1921 Peace Dollar" };
+        _collectibles.GetForEditAsync(202).Returns(request);
+
+        Assert.Same(request, await new GetCollectibleForEditHandler(_collectibles).Handle(new GetCollectibleForEditQuery(202), Ct));
+        Assert.Null(await new GetCollectibleForEditHandler(_collectibles).Handle(new GetCollectibleForEditQuery(9), Ct));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task DeleteCollectibleHandler_DeletesTheCollectible(bool deleted)
     {
         _collectibles.DeleteAsync(202).Returns(deleted);
