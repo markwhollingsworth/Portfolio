@@ -166,7 +166,7 @@ public class StaticPageTests : UiTestContext
     {
         var cut = Render<Portfolio.UI.Pages.Index>();
 
-        Assert.Contains("Hi, I'm Mark.", cut.Find("#homeGreeting").TextContent);
+        Assert.Contains("Hi, I'm Mark. I write code by day", cut.Find("#homeGreeting").TextContent);
         Assert.Contains("took the long way", cut.Find("#homeTagline").TextContent);
         Assert.DoesNotContain("Welcome!", cut.Markup);
         Assert.DoesNotContain("Thank you for dropping by!", cut.Markup);
