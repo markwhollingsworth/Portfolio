@@ -71,6 +71,16 @@
                                      loading="@(index < EagerImageCount ? "eager" : "lazy")"
                                      decoding="async" />
                             </button>
+                            <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
+                                <Authorized>
+                                    <NavLink href="@EditPhoto.LinkFor(photo.Id)"
+                                             class="photo-tile-edit"
+                                             title="Edit photo"
+                                             aria-label="@($"Edit {photo.AltText}")">
+                                        <i class="fas fa-pen" aria-hidden="true"></i>
+                                    </NavLink>
+                                </Authorized>
+                            </AuthorizeView>
                             <figcaption>
                                 <span class="photo-title">@photo.Title</span>
                                 @if (!string.IsNullOrWhiteSpace(photo.Location))
@@ -135,6 +145,13 @@
                     </div>
                 }
                 <p class="photo-lightbox-counter">@(_lightboxIndex + 1) / @_result.Photos.Count</p>
+                <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
+                    <Authorized>
+                        <NavLink href="@EditPhoto.LinkFor(current.Id)" class="btn btn-light btn-sm photo-lightbox-edit">
+                            <i class="fas fa-pen me-1" aria-hidden="true"></i>Edit photo
+                        </NavLink>
+                    </Authorized>
+                </AuthorizeView>
             </div>
         </div>
 

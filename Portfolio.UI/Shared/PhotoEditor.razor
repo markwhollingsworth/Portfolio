@@ -1,0 +1,62 @@
+@namespace Portfolio.UI.Pages
+
+@* One photo's details, saved or deleted in place. Used on the manage page and the single-photo edit page. *@
+<div class="card mb-3 photo-admin-item" data-photo-id="@_edit.Id">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4 col-lg-3">
+                <img class="photo-admin-thumb" src="@_edit.ThumbnailUrl" alt="@(string.IsNullOrWhiteSpace(_edit.Title) ? "Untitled photo" : _edit.Title)" loading="lazy" decoding="async" />
+                <span class="badge mt-2 photo-admin-status @(_edit.SavedPublished ? "text-bg-success" : "text-bg-secondary")">
+                    @(_edit.SavedPublished ? "Published" : "Draft")
+                </span>
+            </div>
+            <div class="col-md-8 col-lg-9">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label text-2 mb-1" for="title-@_edit.Id">Title</label>
+                        <input id="title-@_edit.Id" class="form-control photo-admin-title" @bind="_edit.Title" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-2 mb-1" for="location-@_edit.Id">Location</label>
+                        <input id="location-@_edit.Id" class="form-control photo-admin-location" placeholder="e.g. Sedona, AZ" @bind="_edit.Location" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-2 mb-1" for="date-@_edit.Id">Date taken</label>
+                        <input id="date-@_edit.Id" type="date" class="form-control photo-admin-date" @bind="_edit.DateTaken" />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label text-2 mb-1" for="tags-@_edit.Id">Tags</label>
+                        <input id="tags-@_edit.Id" class="form-control photo-admin-tags" placeholder="Comma separated, e.g. Arizona, Sunset" @bind="_edit.TagsText" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-2 mb-1" for="description-@_edit.Id">Description</label>
+                        <textarea id="description-@_edit.Id" class="form-control photo-admin-description" rows="2" @bind="_edit.Description"></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <div class="form-check me-3">
+                        <input id="published-@_edit.Id" type="checkbox" class="form-check-input photo-admin-published" @bind="_edit.Published" />
+                        <label class="form-check-label" for="published-@_edit.Id">Published</label>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm photo-admin-save" disabled="@_edit.Busy" @onclick="SaveAsync">
+                        @(_edit.Busy ? "Saving…" : "Save")
+                    </button>
+                    @if (_edit.ConfirmingDelete)
+                    {
+                        <button type="button" class="btn btn-danger btn-sm photo-admin-confirm-delete" disabled="@_edit.Busy" @onclick="DeleteAsync">Delete permanently</button>
+                        <button type="button" class="btn btn-link btn-sm photo-admin-cancel-delete" @onclick="() => _edit.ConfirmingDelete = false">Cancel</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-danger btn-sm photo-admin-delete" disabled="@_edit.Busy" @onclick="() => _edit.ConfirmingDelete = true">Delete</button>
+                    }
+                    @if (_edit.Message != null)
+                    {
+                        <span class="text-2 ms-2 photo-admin-message @(_edit.IsError ? "text-color-danger" : "text-success")" role="status">@_edit.Message</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

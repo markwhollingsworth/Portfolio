@@ -339,6 +339,7 @@
 
 .photo-tile {
     margin: 0;
+    position: relative;
     /* Lets the browser skip layout and paint for tiles far off screen. */
     content-visibility: auto;
     contain-intrinsic-size: auto 280px;
@@ -366,6 +367,34 @@
 .photo-tile-button:hover img,
 .photo-tile-button:focus-visible img {
     transform: scale(1.04);
+}
+
+/* Owner only: a pencil over each photo's top-right corner that opens its edit page. */
+.photo-tile-edit {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #212529;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.photo-tile-edit:hover,
+.photo-tile-edit:focus-visible {
+    background-color: var(--primary, #319935);
+    color: #fff;
+}
+
+.photo-lightbox-edit {
+    margin-top: 0.5rem;
 }
 
 .photo-tile figcaption {

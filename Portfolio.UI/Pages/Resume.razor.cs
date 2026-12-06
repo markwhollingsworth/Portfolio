@@ -9,13 +9,6 @@ namespace Portfolio.UI.Pages
         public IJSRuntime JSRuntime { get; set; } = default!;
 
         private bool _pluginsInitialized = false;
-        private string? _resumeUrl;
-        private bool _isDownloading = false;
-
-        protected override void OnInitialized()
-        {
-            _resumeUrl = Configuration.GetValue<string>("ResumeUrl");
-        }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -32,24 +25,6 @@ namespace Portfolio.UI.Pages
 
         private async Task ScrollToContact() =>
             await JSRuntime.InvokeVoidAsync("interop.scrollToId", ContactSectionId);
-
-        private async Task DownloadResume()
-        {
-            if (string.IsNullOrEmpty(_resumeUrl)) return;
-
-            try
-            {
-                _isDownloading = true;
-                StateHasChanged();
-
-                await JSRuntime.InvokeVoidAsync("downloadFile", _resumeUrl, "Mark_Hollingsworth_Resume.pdf");
-            }
-            finally
-            {
-                _isDownloading = false;
-                StateHasChanged();
-            }
-        }
 
         private sealed record Job(
             string Title,

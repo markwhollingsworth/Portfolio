@@ -16,7 +16,7 @@ public abstract class UiTestContext : BunitContext
 {
     protected IPortfolioService Portfolio { get; } = Substitute.For<IPortfolioService>();
     protected IPhotoService Photos { get; } = Substitute.For<IPhotoService>();
-    protected Dictionary<string, string?> Settings { get; } = new() { ["ResumeUrl"] = "https://example.test/resume.pdf" };
+    protected Dictionary<string, string?> Settings { get; } = new();
 
     static UiTestContext()
     {

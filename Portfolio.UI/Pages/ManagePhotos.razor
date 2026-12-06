@@ -48,77 +48,19 @@
             <div class="alert alert-danger" role="alert">@_loadError</div>
         }
 
-        @if (_edits == null)
+        @if (_photos == null)
         {
             <LoadingIndicator Text="Loading photographs…" />
         }
-        else if (_edits.Count == 0)
+        else if (_photos.Count == 0)
         {
             <p class="photo-admin-empty">No photos yet. Upload some above.</p>
         }
         else
         {
-            @foreach (var edit in _edits)
+            @foreach (var photo in _photos)
             {
-                <div class="card mb-3 photo-admin-item" @key="edit.Id" data-photo-id="@edit.Id">
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-4 col-lg-3">
-                                <img class="photo-admin-thumb" src="@edit.ThumbnailUrl" alt="@(string.IsNullOrWhiteSpace(edit.Title) ? "Untitled photo" : edit.Title)" loading="lazy" decoding="async" />
-                                <span class="badge mt-2 photo-admin-status @(edit.SavedPublished ? "text-bg-success" : "text-bg-secondary")">
-                                    @(edit.SavedPublished ? "Published" : "Draft")
-                                </span>
-                            </div>
-                            <div class="col-md-8 col-lg-9">
-                                <div class="row g-2">
-                                    <div class="col-md-6">
-                                        <label class="form-label text-2 mb-1" for="title-@edit.Id">Title</label>
-                                        <input id="title-@edit.Id" class="form-control photo-admin-title" @bind="edit.Title" />
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label text-2 mb-1" for="location-@edit.Id">Location</label>
-                                        <input id="location-@edit.Id" class="form-control photo-admin-location" placeholder="e.g. Sedona, AZ" @bind="edit.Location" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label text-2 mb-1" for="date-@edit.Id">Date taken</label>
-                                        <input id="date-@edit.Id" type="date" class="form-control photo-admin-date" @bind="edit.DateTaken" />
-                                    </div>
-                                    <div class="col-md-8">
-                                        <label class="form-label text-2 mb-1" for="tags-@edit.Id">Tags</label>
-                                        <input id="tags-@edit.Id" class="form-control photo-admin-tags" placeholder="Comma separated, e.g. Arizona, Sunset" @bind="edit.TagsText" />
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label text-2 mb-1" for="description-@edit.Id">Description</label>
-                                        <textarea id="description-@edit.Id" class="form-control photo-admin-description" rows="2" @bind="edit.Description"></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                                    <div class="form-check me-3">
-                                        <input id="published-@edit.Id" type="checkbox" class="form-check-input photo-admin-published" @bind="edit.Published" />
-                                        <label class="form-check-label" for="published-@edit.Id">Published</label>
-                                    </div>
-                                    <button type="button" class="btn btn-primary btn-sm photo-admin-save" disabled="@edit.Busy" @onclick="() => SaveAsync(edit)">
-                                        @(edit.Busy ? "Saving…" : "Save")
-                                    </button>
-                                    @if (edit.ConfirmingDelete)
-                                    {
-                                        <button type="button" class="btn btn-danger btn-sm photo-admin-confirm-delete" disabled="@edit.Busy" @onclick="() => DeleteAsync(edit)">Delete permanently</button>
-                                        <button type="button" class="btn btn-link btn-sm photo-admin-cancel-delete" @onclick="() => edit.ConfirmingDelete = false">Cancel</button>
-                                    }
-                                    else
-                                    {
-                                        <button type="button" class="btn btn-outline-danger btn-sm photo-admin-delete" disabled="@edit.Busy" @onclick="() => edit.ConfirmingDelete = true">Delete</button>
-                                    }
-                                    @if (edit.Message != null)
-                                    {
-                                        <span class="text-2 ms-2 photo-admin-message @(edit.IsError ? "text-color-danger" : "text-success")" role="status">@edit.Message</span>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PhotoEditor @key="photo.Id" Photo="photo" OnDeleted="Removed" />
             }
         }
     </div>

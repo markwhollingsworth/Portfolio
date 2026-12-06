@@ -1,5 +1,4 @@
 ﻿@page "/resume"
-@inject IConfiguration Configuration
 @namespace Portfolio.UI.Pages
 
 <div class="body green-root">
@@ -57,36 +56,12 @@
                             </a>
                         </div>
                         <div class="col-lg-3 text-center p-0">
-                            @if (!string.IsNullOrEmpty(_resumeUrl))
-                            {
-                                <a @onclick="DownloadResume"
-                                   @onclick:preventDefault="true"
-                                   href="#"
-                                   class="text-decoration-none"
-                                   style="cursor: pointer;">
-                                    <span class="custom-nav-button text-color-dark">
-                                        @if (_isDownloading)
-                                        {
-                                            <i class="fas fa-spinner fa-spin icons text-color-primary"></i>
-                                            <span>Downloading...</span>
-                                        }
-                                        else
-                                        {
-                                            <i class="icon-cloud-download icons text-color-primary"></i>
-                                            <span>Download Resume</span>
-                                        }
-                                    </span>
-                                </a>
-                            }
-                            else
-                            {
-                                <span class="text-decoration-none opacity-50">
-                                    <span class="custom-nav-button text-color-dark">
-                                        <i class="icon-cloud-download icons text-color-primary"></i>
-                                        Download Resume (Unavailable)
-                                    </span>
+                            <a href="@SiteLinks.ResumePdf" id="resumeDownloadLink" target="_blank" rel="noopener" class="text-decoration-none">
+                                <span class="custom-nav-button text-color-dark">
+                                    <i class="icon-cloud-download icons text-color-primary"></i>
+                                    <span>Download Resume</span>
                                 </span>
-                            }
+                            </a>
                         </div>
                     </div>
                 </div>

@@ -66,40 +66,33 @@ public class ResumeTests : UiTestContext
     }
 
     [Fact]
-    public void DownloadResume_CallsJsWithConfiguredUrl()
+    public void DownloadResume_OpensTheSamePdfAsTheFooter()
     {
-        var cut = Render<Resume>();
+        var link = Render<Resume>().Find("#resumeDownloadLink");
 
-        cut.FindAll("a").Single(a => a.TextContent.Contains("Download Resume")).Click();
-
-        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == "downloadFile");
-        Assert.Equal("https://example.test/resume.pdf", call.Arguments[0]);
-        Assert.Equal("Mark_Hollingsworth_Resume.pdf", call.Arguments[1]);
-        Assert.Contains("Download Resume", cut.Markup);
+        Assert.Contains("Download Resume", link.TextContent);
+        Assert.Equal(SiteLinks.ResumePdf, link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener", link.GetAttribute("rel"));
     }
 
     [Fact]
-    public void ShowsDownloadingState_WhileDownloadIsInProgress()
+    public void DownloadResume_DoesNotUseTheOldWordDocument()
     {
-        var download = JSInterop.SetupVoid("downloadFile", _ => true);
         var cut = Render<Resume>();
 
-        cut.FindAll("a").Single(a => a.TextContent.Contains("Download Resume")).Click();
-        Assert.Contains("Downloading...", cut.Markup);
-
-        download.SetVoidResult();
-        cut.WaitForAssertion(() => Assert.Contains("Download Resume", cut.Markup));
+        Assert.DoesNotContain(".docx", cut.Markup);
+        Assert.DoesNotContain("Unavailable", cut.Markup);
+        Assert.DoesNotContain(JSInterop.Invocations, i => i.Identifier == "downloadFile");
     }
 
     [Fact]
-    public void HidesDownloadLink_WhenResumeUrlIsNotConfigured()
+    public void ResumePdf_IsInWwwroot()
     {
-        Settings["ResumeUrl"] = null;
+        var wwwroot = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "Portfolio.UI", "wwwroot");
 
-        var cut = Render<Resume>();
-
-        Assert.DoesNotContain(cut.FindAll("a"), a => a.TextContent.Contains("Download Resume"));
-        Assert.Contains("Download Resume (Unavailable)", cut.Markup);
+        Assert.EndsWith(".pdf", SiteLinks.ResumePdf);
+        Assert.True(File.Exists(Path.Combine(wwwroot, SiteLinks.ResumePdf)));
     }
 }
 

@@ -42,6 +42,16 @@ public class PhotoAdminServiceTests
     }
 
     [Fact]
+    public async Task Get_FindsOnePhoto_DraftsIncluded_OrNull()
+    {
+        _store.Seed(Photo("a"), Photo("draft") with { Published = false });
+
+        Assert.Equal("draft", (await Service().GetAsync("draft"))?.Id);
+        Assert.Equal("a", (await Service().GetAsync("a"))?.Id);
+        Assert.Null(await Service().GetAsync("missing"));
+    }
+
+    [Fact]
     public async Task Add_StoresBothImages_AndAddsAnUnpublishedDraft()
     {
         var result = await Upload(TestImages.Jpeg(4032, 3024, dateTaken: "2026:08:22 21:14:51"));
