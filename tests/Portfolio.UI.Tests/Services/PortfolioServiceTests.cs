@@ -106,6 +106,28 @@ public class PortfolioServiceTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task UpdateCollectibleAsync_PassesThroughToDataAccess(bool updated)
+    {
+        var request = new UpdateCollectibleRequest { Id = 202, Description = "1921 Peace Dollar" };
+        _collectibles.UpdateCollectibleAsync(request).Returns(updated);
+
+        Assert.Equal(updated, await CreateService().UpdateCollectibleAsync(request));
+        await _collectibles.Received(1).UpdateCollectibleAsync(request);
+    }
+
+    [Fact]
+    public async Task GetCollectibleForEditAsync_PassesThroughToDataAccess()
+    {
+        var request = new UpdateCollectibleRequest { Id = 202, Description = "1921 Peace Dollar" };
+        _collectibles.GetForEditAsync(202).Returns(request);
+
+        Assert.Same(request, await CreateService().GetCollectibleForEditAsync(202));
+        Assert.Null(await CreateService().GetCollectibleForEditAsync(3));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task DeleteCollectibleAsync_PassesThroughToDataAccess(bool deleted)
     {
         _collectibles.DeleteAsync(202).Returns(deleted);

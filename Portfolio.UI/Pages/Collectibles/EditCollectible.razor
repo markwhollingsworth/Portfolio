@@ -1,0 +1,60 @@
+@page "/collectible/edit/{Id:int}"
+@namespace Portfolio.UI.Pages
+
+<PageTitle>Edit collectible | Mark Hollingsworth</PageTitle>
+
+<PageHeader Title="Edit collectible" Crumb="Edit" Parents="Breadcrumbs" />
+
+<div role="main" class="main shop pt-2 pb-5">
+    <div class="container">
+        @if (_loading)
+        {
+            <LoadingIndicator Text="Loading…" />
+        }
+        else if (_request == null)
+        {
+            <p class="lead" id="editCollectibleMissing">That collectible couldn't be found. It may have been deleted.</p>
+            <NavLink href="/collectibles" class="btn btn-outline-primary">Back to collectibles</NavLink>
+        }
+        else
+        {
+            @if (_error != null)
+            {
+                <div class="alert alert-danger" role="alert" id="editCollectibleError">@_error</div>
+            }
+
+            <EditForm Model="_request" OnValidSubmit="SaveAsync" id="editCollectibleForm">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="alert alert-danger" />
+
+                <div class="row">
+                    <div class="col-lg-7 mb-4 mb-lg-0">
+                        <CollectibleDetailsFields Model="_request" Mints="_mints" Denominations="_denominations" GradingCompanies="_gradingCompanies" />
+
+                        <div class="form-group mt-3">
+                            <label class="form-label" for="longDescription">Description tab</label>
+                            <InputTextArea id="longDescription" class="form-control h-auto py-2" rows="5" @bind-Value="_request.LongDescription" />
+                            <small class="form-text text-muted">Shown under the Description tab on the item's page. Basic HTML is allowed.</small>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card border-width-3 border-radius-0 border-color-hover-dark">
+                            <div class="card-body">
+                                <h4 class="font-weight-bold text-uppercase text-4 mb-3">Listing</h4>
+                                <CollectibleListingFields Model="_request" />
+
+                                <p class="text-2 text-muted mb-3">Add or change photos from the item's page.</p>
+
+                                <button type="submit" id="saveCollectibleButton" class="btn btn-dark btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-3 py-3" disabled="@_saving">
+                                    @(_saving ? "Saving…" : "Save changes")
+                                </button>
+                                <NavLink href="@ItemLink" id="cancelEditLink" class="btn btn-light btn-modern w-100 text-uppercase rounded-0 font-weight-bold text-3 py-3 mt-2">Cancel</NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>

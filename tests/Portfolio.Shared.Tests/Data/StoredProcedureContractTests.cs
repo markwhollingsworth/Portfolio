@@ -190,6 +190,163 @@ public partial class StoredProcedureContractTests
         Assert.Null(p["Grade"]);
     }
 
+    [Fact]
+    public void UpdateCoinParameters_MatchTheProcedureSignature()
+    {
+        var expected = ParameterNames(ProceduresDefinedInDatabaseProject()["UpdateCoin"]);
+
+        var sent = Values(CollectibleDataAccess.ToUpdateCoinParameters(new UpdateCollectibleRequest())).Keys;
+
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected.Order(StringComparer.OrdinalIgnoreCase), sent.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void GetCoinForEdit_TakesTheId_AndReturnsEveryEditableColumn()
+    {
+        var sql = ProceduresDefinedInDatabaseProject()["GetCoinForEdit"];
+
+        Assert.Equal(["Id"], ParameterNames(sql));
+        foreach (var column in typeof(CollectibleDataAccess.CoinEditRow).GetProperties().Select(p => p.Name))
+        {
+            Assert.Matches($@"\.\[{column}\]", sql);
+        }
+    }
+
+    [Fact]
+    public void UpdateCoin_UpdatesCoinAndPurchaseDetail_InOneTransaction_AndReturnsWhetherItUpdated()
+    {
+        var sql = ProceduresDefinedInDatabaseProject()["UpdateCoin"];
+
+        Assert.Matches(@"UPDATE\s+dbo\.Coin\s+SET", sql);
+        Assert.Matches(@"UPDATE\s+dbo\.PurchaseDetail\s+SET", sql);
+        Assert.Matches(@"INSERT\s+INTO\s+dbo\.PurchaseDetail", sql); // for coins saved without one
+        Assert.Contains("BEGIN TRANSACTION", sql);
+        Assert.Contains("SET XACT_ABORT ON", sql);
+        Assert.Contains("SELECT @Updated AS Updated", sql);
+    }
+
+    [Fact]
+    public void ToUpdateCoinParameters_MapsTheRequest()
+    {
+        var request = new UpdateCollectibleRequest
+        {
+            Id = 42,
+            Year = "1888",
+            ListPrice = 80m,
+            Description = "1888-O Morgan Dollar",
+            LongDescription = "<p>Nice luster</p>",
+            MintId = 3,
+            DenominationId = 6,
+            GradingCompanyId = 1,
+            Grade = "AU58",
+            IsForSale = true,
+        };
+        request.PurchaseDetail.Quantity = 1;
+        request.PurchaseDetail.Subtotal = 70m;
+        request.PurchaseDetail.Shipping = 5m;
+        request.PurchaseDetail.Tax = 2m;
+        request.PurchaseDetail.Total = 77m;
+        request.PurchaseDetail.Date = "2024-06-15";
+        request.PurchaseDetail.SellerName = "Coin Shop";
+        request.PurchaseDetail.SellerAddress = "Hartford, CT";
+
+        var p = Values(CollectibleDataAccess.ToUpdateCoinParameters(request));
+
+        Assert.Equal(42, p["Id"]);
+        Assert.Equal("1888", p["Year"]);
+        Assert.Equal(80m, p["ListPrice"]);
+        Assert.Equal("1888-O Morgan Dollar", p["Description"]);
+        Assert.Equal("<p>Nice luster</p>", p["LongDescription"]);
+        Assert.Equal(1, p["Quantity"]);
+        Assert.Equal(70m, p["Subtotal"]);
+        Assert.Equal(5m, p["Shipping"]);
+        Assert.Equal(2m, p["Tax"]);
+        Assert.Equal(77m, p["Total"]);
+        Assert.Equal(new DateTime(2024, 6, 15), p["Date"]);
+        Assert.Equal("Coin Shop", p["SellerName"]);
+        Assert.Equal("Hartford, CT", p["SellerAddress"]);
+        Assert.Equal(3, p["MintId"]);
+        Assert.Equal(6, p["DenominationId"]);
+        Assert.Equal(1, p["GradingCompanyId"]);
+        Assert.Equal("AU58", p["Grade"]);
+        Assert.Equal(true, p["IsForSale"]);
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("not a date", null)]
+    [InlineData("2023-01-31", "2023-01-31")]
+    public void ToUpdateCoinParameters_ReadsTheDateInputsFormat_AndBlankIsNull(string typed, string? expected)
+    {
+        var request = new UpdateCollectibleRequest { Description = "x", LongDescription = "  " };
+        request.PurchaseDetail.Date = typed;
+        request.PurchaseDetail.Subtotal = null;
+
+        var p = Values(CollectibleDataAccess.ToUpdateCoinParameters(request));
+
+        Assert.Equal(expected == null ? null : DateTime.ParseExact(expected, "yyyy-MM-dd", CultureInfo.InvariantCulture), p["Date"]);
+        Assert.Null(p["LongDescription"]);
+        Assert.Equal(0m, p["Subtotal"]);
+        Assert.Equal(string.Empty, p["Year"]);
+    }
+
+    [Fact]
+    public void ToUpdateRequest_FillsTheEditForm_FromTheDatabaseRow()
+    {
+        var row = new CollectibleDataAccess.CoinEditRow
+        {
+            Id = 9,
+            Year = "1829",
+            ListPrice = null,
+            Description = "1829 Capped Bust Half",
+            LongDescription = "Details",
+            Quantity = 2,
+            MintId = 1,
+            DenominationId = 5,
+            GradingCompanyId = null,
+            Grade = "VF20",
+            IsForSale = false,
+            Subtotal = 150m,
+            Shipping = null,
+            Tax = 9.5m,
+            Total = 159.5m,
+            Date = new DateTime(2022, 11, 3, 14, 30, 0),
+            SellerName = "Dealer",
+            SellerAddress = null,
+        };
+
+        var request = CollectibleDataAccess.ToUpdateRequest(row);
+
+        Assert.Equal(9, request.Id);
+        Assert.Equal("1829", request.Year);
+        Assert.Equal(0m, request.ListPrice);
+        Assert.Equal("1829 Capped Bust Half", request.Description);
+        Assert.Equal("Details", request.LongDescription);
+        Assert.Equal(1, request.MintId);
+        Assert.Equal(5, request.DenominationId);
+        Assert.Null(request.GradingCompanyId);
+        Assert.Equal("VF20", request.Grade);
+        Assert.False(request.IsForSale);
+        Assert.Equal(2, request.PurchaseDetail.Quantity);
+        Assert.Equal(150m, request.PurchaseDetail.Subtotal);
+        Assert.Equal(0m, request.PurchaseDetail.Shipping);
+        Assert.Equal(9.5m, request.PurchaseDetail.Tax);
+        Assert.Equal(159.5m, request.PurchaseDetail.Total);
+        Assert.Equal("2022-11-03", request.PurchaseDetail.Date);
+        Assert.Equal("Dealer", request.PurchaseDetail.SellerName);
+        Assert.Null(request.PurchaseDetail.SellerAddress);
+    }
+
+    [Fact]
+    public void ToUpdateRequest_LeavesTheDateBlank_WhenThereIsNoPurchaseDetail()
+    {
+        var request = CollectibleDataAccess.ToUpdateRequest(new CollectibleDataAccess.CoinEditRow { Id = 1, Description = "x" });
+
+        Assert.Equal(string.Empty, request.PurchaseDetail.Date);
+        Assert.Equal(0m, request.PurchaseDetail.Subtotal);
+    }
+
     private static Dictionary<string, object?> Values(object parameters) =>
         parameters.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(parameters));
 

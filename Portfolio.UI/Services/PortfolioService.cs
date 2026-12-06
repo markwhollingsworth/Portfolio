@@ -43,6 +43,12 @@ namespace Portfolio.UI.Services
         public Task<IReadOnlyList<string>> GetCollectibleImagesAsync(int collectibleId) =>
             new GetCollectibleImagesHandler(_collectibleDataAccess).Handle(new GetCollectibleImagesQuery(collectibleId), CancellationToken.None);
 
+        public Task<UpdateCollectibleRequest?> GetCollectibleForEditAsync(int collectibleId) =>
+            new GetCollectibleForEditHandler(_collectibleDataAccess).Handle(new GetCollectibleForEditQuery(collectibleId), CancellationToken.None);
+
+        public Task<bool> UpdateCollectibleAsync(UpdateCollectibleRequest request) =>
+            new UpdateCollectibleHandler(_collectibleDataAccess).Handle(new UpdateCollectibleCommand(request), CancellationToken.None);
+
         public Task<bool> DeleteCollectibleAsync(int collectibleId) =>
             new DeleteCollectibleHandler(_collectibleDataAccess).Handle(new DeleteCollectibleCommand(collectibleId), CancellationToken.None);
 

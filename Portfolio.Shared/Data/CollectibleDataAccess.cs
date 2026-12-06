@@ -210,6 +210,133 @@ namespace Portfolio.Shared.DataAccess
         }
 
         /// <summary>
+        /// Gets everything the owner can edit about a coin. Returns null if it doesn't exist or can't be read.
+        /// </summary>
+        public async Task<UpdateCollectibleRequest?> GetForEditAsync(int collectibleId)
+        {
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var row = await connection.QuerySingleOrDefaultAsync<CoinEditRow>("dbo.GetCoinForEdit", new { Id = collectibleId }, null, _configuration.CommandTimeout, _configuration.CommandType);
+                return row == null ? null : ToUpdateRequest(row);
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error retrieving collectible {CollectibleId} for editing", collectibleId);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Saves the owner's changes to a coin and its purchase detail. Returns false if nothing was updated,
+        /// for example because the coin doesn't exist or the database could not be reached.
+        /// </summary>
+        public async Task<bool> UpdateCollectibleAsync(UpdateCollectibleRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+
+            try
+            {
+                using SqlConnection connection = new(_configuration.ConnectionString);
+                var updated = await connection.ExecuteScalarAsync<int>("dbo.UpdateCoin", ToUpdateCoinParameters(request), null, _configuration.CommandTimeout, _configuration.CommandType);
+                return updated > 0;
+            }
+            catch (Exception ex)
+            {
+                _configuration.Logger.LogError(ex, "Error updating collectible {CollectibleId}", request.Id);
+                return false;
+            }
+        }
+
+        /// <summary>One row of dbo.GetCoinForEdit.</summary>
+        public sealed class CoinEditRow
+        {
+            public int Id { get; set; }
+            public string? Year { get; set; }
+            public decimal? ListPrice { get; set; }
+            public string Description { get; set; } = string.Empty;
+            public string? LongDescription { get; set; }
+            public int Quantity { get; set; }
+            public int? MintId { get; set; }
+            public int? DenominationId { get; set; }
+            public int? GradingCompanyId { get; set; }
+            public string? Grade { get; set; }
+            public bool IsForSale { get; set; }
+            public decimal? Subtotal { get; set; }
+            public decimal? Shipping { get; set; }
+            public decimal? Tax { get; set; }
+            public decimal? Total { get; set; }
+            public DateTime? Date { get; set; }
+            public string? SellerName { get; set; }
+            public string? SellerAddress { get; set; }
+        }
+
+        /// <summary>Turns a dbo.GetCoinForEdit row into the edit form's model. Dates use the yyyy-MM-dd form a date input expects.</summary>
+        public static UpdateCollectibleRequest ToUpdateRequest(CoinEditRow row)
+        {
+            var request = new UpdateCollectibleRequest
+            {
+                Id = row.Id,
+                Year = row.Year,
+                ListPrice = row.ListPrice ?? 0M,
+                Description = row.Description,
+                LongDescription = row.LongDescription,
+                MintId = row.MintId,
+                DenominationId = row.DenominationId,
+                GradingCompanyId = row.GradingCompanyId,
+                Grade = row.Grade,
+                IsForSale = row.IsForSale,
+            };
+
+            var purchase = request.PurchaseDetail;
+            purchase.Quantity = row.Quantity;
+            purchase.Subtotal = row.Subtotal ?? 0M;
+            purchase.Shipping = row.Shipping ?? 0M;
+            purchase.Tax = row.Tax ?? 0M;
+            purchase.Total = row.Total ?? 0M;
+            purchase.Date = row.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+            purchase.SellerName = row.SellerName;
+            purchase.SellerAddress = row.SellerAddress;
+            return request;
+        }
+
+        /// <summary>
+        /// Maps an edited coin onto the parameters of dbo.UpdateCoin: the same values dbo.SaveCoin takes, plus the id and long description.
+        /// </summary>
+        public static object ToUpdateCoinParameters(UpdateCollectibleRequest request)
+        {
+            var purchase = request.PurchaseDetail ?? new PurchaseDetail();
+
+            return new
+            {
+                request.Id,
+                Year = request.Year ?? string.Empty, // dbo.Coin.Year is NOT NULL
+                request.ListPrice,
+                request.Description,
+                LongDescription = string.IsNullOrWhiteSpace(request.LongDescription) ? null : request.LongDescription,
+                purchase.Quantity,
+                Subtotal = purchase.Subtotal ?? 0M,
+                purchase.Shipping,
+                purchase.Tax,
+                purchase.Total,
+                Date = ParseDate(purchase.Date),
+                purchase.SellerName,
+                purchase.SellerAddress,
+                request.MintId,
+                request.DenominationId,
+                request.GradingCompanyId,
+                request.Grade,
+                request.IsForSale,
+            };
+        }
+
+        /// <summary>Reads a purchase date typed in the form (yyyy-MM-dd) or the current culture; blank or unreadable is null.</summary>
+        private static DateTime? ParseDate(string? value) =>
+            DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var exact) ? exact
+            : DateTime.TryParse(value, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date) ? date
+            : null;
+
+        /// <summary>
         /// Maps a request onto the parameters of dbo.SaveCoin, which inserts the coin and its purchase detail.
         /// </summary>
         public static object ToSaveCoinParameters(AddCollectibleRequest request)

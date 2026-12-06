@@ -102,7 +102,12 @@ else
                         {
                             <AuthorizeView Policy="@CollectibleAdmin.PolicyName">
                                 <Authorized>
-                                    <div class="mt-4" id="deleteCollectible">
+                                    <div class="mt-4" id="editCollectible">
+                                        <NavLink href="@EditCollectible.LinkFor(Collectible.Id)" id="editCollectibleLink" class="btn btn-primary btn-modern text-uppercase">
+                                            <i class="fas fa-pen me-1" aria-hidden="true"></i> Edit collectible
+                                        </NavLink>
+                                    </div>
+                                    <div class="mt-3" id="deleteCollectible">
                                         @if (!_confirmingDelete)
                                         {
                                             <button type="button" class="btn btn-outline-danger btn-modern text-uppercase" id="deleteButton" @onclick="StartDelete">Delete collectible</button>

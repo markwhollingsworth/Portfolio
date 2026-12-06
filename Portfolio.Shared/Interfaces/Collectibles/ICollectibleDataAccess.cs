@@ -14,5 +14,7 @@ namespace Portfolio.Shared.Interfaces
         Task<bool> AddImageAsync(int collectibleId, string url);
         Task<IReadOnlyList<string>> GetImagesAsync(int collectibleId);
         Task<bool> DeleteAsync(int collectibleId);
+        Task<UpdateCollectibleRequest?> GetForEditAsync(int collectibleId);
+        Task<bool> UpdateCollectibleAsync(UpdateCollectibleRequest request);
     }
 }
