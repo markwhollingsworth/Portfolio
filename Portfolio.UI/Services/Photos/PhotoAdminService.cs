@@ -23,6 +23,9 @@ public interface IPhotoAdminService
     /// <summary>Every photo, drafts included, newest upload first.</summary>
     Task<IReadOnlyList<PhotoModel>> GetAllAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>One photo, draft or published, or null if there is no photo with that id.</summary>
+    Task<PhotoModel?> GetAsync(string id, CancellationToken cancellationToken = default);
+
     /// <summary>Checks, processes and stores a photo, and adds it to the catalog as an unpublished draft.</summary>
     Task<PhotoUploadResult> AddAsync(string fileName, string contentType, long size, Stream content, CancellationToken cancellationToken = default);
 
@@ -59,6 +62,12 @@ public sealed class PhotoAdminService : IPhotoAdminService
     {
         var catalog = await _store.LoadCatalogAsync(cancellationToken);
         return catalog.Photos.OrderByDescending(p => p.Uploaded).ToList();
+    }
+
+    public async Task<PhotoModel?> GetAsync(string id, CancellationToken cancellationToken = default)
+    {
+        var catalog = await _store.LoadCatalogAsync(cancellationToken);
+        return catalog.Photos.FirstOrDefault(p => p.Id == id);
     }
 
     public async Task<PhotoUploadResult> AddAsync(string fileName, string contentType, long size, Stream content, CancellationToken cancellationToken = default)

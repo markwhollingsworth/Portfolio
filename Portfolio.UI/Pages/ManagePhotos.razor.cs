@@ -15,7 +15,7 @@ namespace Portfolio.UI.Pages
         [Inject]
         public IPhotoAdminService Photos { get; set; } = default!;
 
-        private List<PhotoEdit>? _edits;
+        private List<PhotoModel>? _photos;
         private string? _loadError;
         private PhotoPicker? _picker;
         private IReadOnlyList<IBrowserFile> _chosen = [];
@@ -28,12 +28,12 @@ namespace Portfolio.UI.Pages
         {
             try
             {
-                _edits = (await Photos.GetAllAsync()).Select(PhotoEdit.From).ToList();
+                _photos = (await Photos.GetAllAsync()).ToList();
             }
             catch (Exception)
             {
                 _loadError = "The photos couldn't be loaded. Refresh the page to try again.";
-                _edits = [];
+                _photos = [];
             }
         }
 
@@ -63,7 +63,7 @@ namespace Portfolio.UI.Pages
                     }
 
                     if (result.Photo != null)
-                        (_edits ??= []).Insert(0, PhotoEdit.From(result.Photo));
+                        (_photos ??= []).Insert(0, result.Photo);
                     else
                         _uploadErrors.Add(result);
 
@@ -79,117 +79,6 @@ namespace Portfolio.UI.Pages
             }
         }
 
-        private async Task SaveAsync(PhotoEdit edit)
-        {
-            if (edit.Published && string.IsNullOrWhiteSpace(edit.Title))
-            {
-                edit.Show("Add a title before publishing.", isError: true);
-                return;
-            }
-
-            edit.Busy = true;
-            try
-            {
-                var updated = await Photos.UpdateAsync(edit.Id, edit.ToDetails());
-                if (updated == null)
-                {
-                    edit.Show("This photo no longer exists. Refresh the page.", isError: true);
-                    return;
-                }
-
-                edit.Apply(updated);
-                edit.Show(updated.Published ? "Saved. It's in the gallery." : "Saved as a draft.", isError: false);
-            }
-            catch (Exception)
-            {
-                edit.Show("The changes couldn't be saved. Try again.", isError: true);
-            }
-            finally
-            {
-                edit.Busy = false;
-            }
-        }
-
-        private async Task DeleteAsync(PhotoEdit edit)
-        {
-            edit.Busy = true;
-            try
-            {
-                await Photos.DeleteAsync(edit.Id);
-                _edits?.Remove(edit);
-            }
-            catch (Exception)
-            {
-                edit.ConfirmingDelete = false;
-                edit.Show("The photo couldn't be deleted. Try again.", isError: true);
-            }
-            finally
-            {
-                edit.Busy = false;
-            }
-        }
-
-        /// <summary>A photo's details as the owner is editing them.</summary>
-        internal sealed class PhotoEdit
-        {
-            public required string Id { get; init; }
-
-            public required string ThumbnailUrl { get; init; }
-
-            public string Title { get; set; } = string.Empty;
-
-            public string? Location { get; set; }
-
-            public DateOnly? DateTaken { get; set; }
-
-            public string TagsText { get; set; } = string.Empty;
-
-            public string? Description { get; set; }
-
-            public bool Published { get; set; }
-
-            /// <summary>Whether the saved photo is published, which the status badge shows until the next save.</summary>
-            public bool SavedPublished { get; private set; }
-
-            public bool Busy { get; set; }
-
-            public bool ConfirmingDelete { get; set; }
-
-            public string? Message { get; private set; }
-
-            public bool IsError { get; private set; }
-
-            public static PhotoEdit From(PhotoModel photo)
-            {
-                var edit = new PhotoEdit { Id = photo.Id, ThumbnailUrl = photo.ThumbnailUrl };
-                edit.Apply(photo);
-                return edit;
-            }
-
-            public void Apply(PhotoModel photo)
-            {
-                Title = photo.Title;
-                Location = photo.Location;
-                DateTaken = photo.DateTaken;
-                TagsText = string.Join(", ", photo.Tags);
-                Description = photo.Description;
-                Published = photo.Published;
-                SavedPublished = photo.Published;
-            }
-
-            public PhotoDetails ToDetails() => new(
-                Title,
-                Location,
-                DateTaken,
-                TagsText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-                Description,
-                Published);
-
-            public void Show(string message, bool isError)
-            {
-                Message = message;
-                IsError = isError;
-            }
-        }
+        private void Removed(PhotoModel photo) => _photos?.Remove(photo);
     }
 }

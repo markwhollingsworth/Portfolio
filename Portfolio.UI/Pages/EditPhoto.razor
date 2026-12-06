@@ -1,0 +1,37 @@
+@page "/photography/edit/{Id}"
+@namespace Portfolio.UI.Pages
+@using Portfolio.UI.Models
+
+<PageTitle>Edit photo | Mark Hollingsworth</PageTitle>
+
+<PageHeader Title="Edit photo" Crumb="Edit" Parents="Breadcrumbs" />
+
+<div role="main" class="main pt-2 pb-5">
+    <div class="container">
+        @if (_loadError != null)
+        {
+            <div class="alert alert-danger edit-photo-error" role="alert">@_loadError</div>
+        }
+        else if (!_loaded)
+        {
+            <LoadingIndicator Text="Loading photograph…" />
+        }
+        else if (_deleted)
+        {
+            <p class="lead edit-photo-deleted">The photo was deleted.</p>
+        }
+        else if (_photo == null)
+        {
+            <p class="lead edit-photo-missing">That photo doesn't exist. It may have been deleted.</p>
+        }
+        else
+        {
+            <PhotoEditor @key="_photo.Id" Photo="_photo" OnDeleted="Deleted" />
+        }
+
+        <div class="d-flex flex-wrap gap-3 mt-3 edit-photo-links">
+            <NavLink href="/photography" class="btn btn-outline-primary btn-sm"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Back to the gallery</NavLink>
+            <NavLink href="/photography/manage" class="btn btn-link btn-sm">Manage all photos</NavLink>
+        </div>
+    </div>
+</div>
