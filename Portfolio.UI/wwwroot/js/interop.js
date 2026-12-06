@@ -298,3 +298,12 @@ window.initializeGallery = function () {
         });
     }
 };
+// Smoothly scroll to an element by id. A plain "#id" link would navigate to "/#id" because of <base href="/">.
+interop.scrollToId = function (id) {
+    var el = document.getElementById(id);
+    if (!el) {
+        return false;
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return true;
+};

@@ -49,6 +49,23 @@ public class ResumeTests : UiTestContext
     }
 
     [Fact]
+    public void ContactInformation_ScrollsToTheFooterContactInfo()
+    {
+        var cut = Render<Resume>();
+
+        var link = cut.Find("#resumeContactLink");
+        Assert.Equal("#footerContact", link.GetAttribute("href"));
+        Assert.Contains("Contact Information", link.TextContent);
+
+        link.Click();
+
+        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == "interop.scrollToId");
+        Assert.Equal(Resume.ContactSectionId, call.Arguments[0]);
+        Assert.Equal("footerContact", Resume.ContactSectionId);
+        Assert.DoesNotContain("say-hello", cut.Markup);
+    }
+
+    [Fact]
     public void DownloadResume_CallsJsWithConfiguredUrl()
     {
         var cut = Render<Resume>();

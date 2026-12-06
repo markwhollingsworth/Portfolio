@@ -27,6 +27,12 @@ namespace Portfolio.UI.Pages
             }
         }
 
+        /// <summary>The footer column the resume's "Contact Information" link scrolls to.</summary>
+        public const string ContactSectionId = "footerContact";
+
+        private async Task ScrollToContact() =>
+            await JSRuntime.InvokeVoidAsync("interop.scrollToId", ContactSectionId);
+
         private async Task DownloadResume()
         {
             if (string.IsNullOrEmpty(_resumeUrl)) return;
