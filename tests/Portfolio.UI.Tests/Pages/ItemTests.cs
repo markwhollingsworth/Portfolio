@@ -284,6 +284,8 @@ public class ItemTests : UiTestContext
         Portfolio.GetCollectibleByIdAsync(5, CollectibleType.Coin).Returns(Peace());
         var cut = RenderItem();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#deleteButton")));
+        // Let the page finish its delayed gallery setup first, so clicks don't race a background render (this test was flaky on busy runs).
+        Eventually.True(() => JSInterop.Invocations.Any(i => i.Identifier == "initializeGallery"));
 
         cut.Find("#deleteButton").Click();
 

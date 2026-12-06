@@ -58,10 +58,30 @@ public class MainLayoutTests : BunitContext
     [Fact]
     public void FooterResumeLink_OpensThePdfInANewTab()
     {
-        var link = RenderAt("/").FindAll("footer a").Single(a => a.TextContent.Trim() == "Resume");
+        var link = RenderAt("/").FindAll("#footerUseful a").Single(a => a.TextContent.Trim() == "Resume (PDF)");
 
         Assert.Equal("docs/Mark_Hollingsworth_Resume.pdf", link.GetAttribute("href"));
         Assert.Equal("_blank", link.GetAttribute("target"));
+    }
+
+    [Fact]
+    public void FooterExplore_ListsEverySection_ForPhonesWhereTheNavIsCollapsed()
+    {
+        var links = RenderAt("/").FindAll("#footerExplore a")
+            .Select(a => (a.TextContent.Trim(), a.GetAttribute("href"))).ToArray();
+
+        Assert.Equal(
+            [("Home", "/"), ("Maps", "/maps"), ("Collectibles", "/collectibles"), ("Photography", "/photography"), ("Resume", "/resume")],
+            links);
+    }
+
+    [Fact]
+    public void FooterExternalLinks_OpenSafelyInANewTab()
+    {
+        var external = RenderAt("/").FindAll("footer a").Where(a => a.GetAttribute("target") == "_blank").ToList();
+
+        Assert.NotEmpty(external);
+        Assert.All(external, a => Assert.Contains("noopener", a.GetAttribute("rel") ?? ""));
     }
 
     private static readonly string[] NavOrder = ["Home", "Maps", "Collectibles", "Photography", "Resume"];

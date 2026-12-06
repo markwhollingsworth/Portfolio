@@ -1,0 +1,42 @@
+@namespace Portfolio.UI.Pages
+
+@* Porto's "page-header-modern" title band with a breadcrumb, so every section of the site opens the same way. *@
+<section class="page-header page-header-modern bg-color-grey page-header-md site-page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 align-self-center p-static order-2 text-center">
+                <h1 class="text-dark font-weight-bold text-8">@Title</h1>
+                @if (!string.IsNullOrWhiteSpace(Subtitle))
+                {
+                    <span class="sub-title text-dark">@Subtitle</span>
+                }
+            </div>
+            <div class="col-md-12 align-self-center order-1">
+                <ul class="breadcrumb d-block text-center">
+                    <li><NavLink href="/" Match="NavLinkMatch.All">Home</NavLink></li>
+                    @foreach (var (text, href) in Parents)
+                    {
+                        <li><NavLink href="@href" Match="NavLinkMatch.All">@text</NavLink></li>
+                    }
+                    <li class="active">@(Crumb ?? Title)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>The breadcrumb's last item. Defaults to the title.</summary>
+    [Parameter]
+    public string? Crumb { get; set; }
+
+    /// <summary>Breadcrumb items between Home and this page, as (text, link) pairs.</summary>
+    [Parameter]
+    public IReadOnlyList<(string Text, string Href)> Parents { get; set; } = [];
+}

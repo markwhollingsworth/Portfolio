@@ -74,55 +74,72 @@
         </div>
         <footer id="footer" class="footer-texts-more-lighten">
             <div class="container">
-                <div class="row py-4 my-5">
-                    <div class="col-md-6 col-lg-3 mb-5 mb-lg-0">
+                <div class="row py-4 my-4 my-lg-5 footer-columns">
+                    <div class="col-md-6 col-lg-3 mb-4 mb-lg-0 footer-about">
+                        <h5 class="text-4 text-color-light mb-3">MARK HOLLINGSWORTH</h5>
+                        <p class="mb-3">
+                            Senior C#/.NET developer, Arizona road map archivist, coin collector and
+                            occasional photographer.
+                        </p>
+                        <ul class="social-icons social-icons-clean-with-border social-icons-medium">
+                            <li class="social-icons-linkedin">
+                                <a href="https://www.linkedin.com/in/markwarrenhollingsworth/" class="no-footer-css" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+                            </li>
+                            <li class="social-icons-github">
+                                <a href="https://github.com/markwhollingsworth/" class="no-footer-css" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                            </li>
+                            <li class="social-icons-facebook">
+                                <a href="https://www.facebook.com/mark.hollingsworth.fun/" class="no-footer-css" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2 mb-4 mb-lg-0" id="footerExplore">
+                        <h5 class="text-4 text-color-light mb-3">EXPLORE</h5>
+                        <ul class="list list-unstyled mb-0">
+                            <li class="mb-1"><NavLink href="/" Match="NavLinkMatch.All">Home</NavLink></li>
+                            <li class="mb-1"><NavLink href="/maps">Maps</NavLink></li>
+                            <li class="mb-1"><NavLink href="/collectibles">Collectibles</NavLink></li>
+                            <li class="mb-1"><NavLink href="/photography">Photography</NavLink></li>
+                            <li class="mb-1"><NavLink href="/resume">Resume</NavLink></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2 mb-4 mb-lg-0" id="footerUseful">
+                        <h5 class="text-4 text-color-light mb-3">USEFUL LINKS</h5>
+                        <ul class="list list-unstyled mb-0">
+                            <li class="mb-1"><a href="docs/Mark_Hollingsworth_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li>
+                            <li class="mb-1"><a href="https://www.ebay.com/" target="_blank" rel="noopener">Ebay</a></li>
+                            <li class="mb-1"><a href="https://www.anacs.com/" target="_blank" rel="noopener">ANACS</a></li>
+                            <li class="mb-1"><a href="https://www.cacgrading.com/" target="_blank" rel="noopener">CAC</a></li>
+                            <li class="mb-1"><a href="https://www.ngccoin.com/" target="_blank" rel="noopener">NGC</a></li>
+                            <li class="mb-1"><a href="https://www.pcgs.com/" target="_blank" rel="noopener">PCGS</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-4 mb-lg-0" id="footerContact">
                         <h5 class="text-4 text-color-light mb-3">CONTACT INFO</h5>
-                        <ul class="list list-unstyled">
-                            <li class="pb-1 mb-2">
+                        <ul class="list list-unstyled mb-0 footer-contact">
+                            <li class="mb-2">
                                 <span class="d-block font-weight-normal line-height-1 text-color-light">LOCATION</span>
                                 <a href="@LocationMapUrl" target="_blank" rel="noopener" title="West Hartford, CT on Google Maps">West Hartford, CT</a>
                             </li>
-                            <li class="pb-1 mb-2">
+                            <li class="mb-2">
                                 <span class="d-block font-weight-normal line-height-1 text-color-light">PHONE</span>
                                 <a href="tel:+16028814993">(602) 881-4993</a>
                             </li>
-                            <li class="pb-1 mb-2">
+                            <li class="mb-2">
                                 <span class="d-block font-weight-normal line-height-1 text-color-light">EMAIL</span>
                                 <a href="mailto:markhollingsworth85@gmail.com">markhollingsworth85@gmail.com</a>
                             </li>
                         </ul>
-                        <ul class="social-icons social-icons-clean-with-border social-icons-medium">
-                            <li class="social-icons-facebook">
-                                <a href="https://www.facebook.com/mark.hollingsworth.fun/" class="no-footer-css" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                            </li>
-                            <li class="social-icons-linkedin">
-                                <a href="https://www.linkedin.com/in/markwarrenhollingsworth/" class="no-footer-css" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                            </li>
-							<li class="social-icons-github">
-								<a href="https://github.com/markwhollingsworth/" class="no-footer-css" target="_blank" title="Github"><i class="fab fa-github"></i></a>
-							</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-6 col-lg-2 mb-5 mb-lg-0">
-                        <h5 class="text-4 text-color-light mb-3">USEFUL LINKS</h5>
-                        <ul class="list list-unstyled mb-0">
-                            <li class="mb-0"><a href="docs/Mark_Hollingsworth_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
-                            <li class="mb-0"><a href="https://www.ebay.com/" target="_blank">Ebay</a></li>
-                            <li class="mb-0"><a href="https://www.anacs.com/" target="_blank">ANACS</a></li>
-                            <li class="mb-0"><a href="https://www.cacgrading.com/" target="_blank">CAC</a></li>
-                            <li class="mb-0"><a href="https://www.ngccoin.com/" target="_blank">NGC</a></li>
-                            <li class="mb-0"><a href="https://www.pcgs.com/" target="_blank">PCGS</a></li>
-                        </ul>
                     </div>
                     <AuthorizeView>
                         <Authorized>
-                            <div class="col-md-6 col-lg-2 mb-5 mb-lg-0" id="footerAdmin">
+                            <div class="col-6 col-md-3 col-lg-2 mb-4 mb-lg-0" id="footerAdmin">
                                 <h5 class="text-4 text-color-light mb-3">ADMIN</h5>
                                 <AuthorizeView Policy="@CollectibleAdmin.PolicyName" Context="admin">
                                     <Authorized>
                                         <ul class="list list-unstyled mb-0">
-                                            <li class="mb-0"><NavLink href="/collectible/add">Add collectible</NavLink></li>
-                                            <li class="mb-0"><NavLink href="/photography/manage">Manage photos</NavLink></li>
+                                            <li class="mb-1"><NavLink href="/collectible/add">Add collectible</NavLink></li>
+                                            <li class="mb-1"><NavLink href="/photography/manage">Manage photos</NavLink></li>
                                         </ul>
                                     </Authorized>
                                     <NotAuthorized>

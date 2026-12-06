@@ -219,3 +219,74 @@ public class MissingRecordTests : UiTestContext
         Assert.Empty(cut.FindAll("h1"));
     }
 }
+
+public class PageHeaderTests : BunitContext
+{
+    [Fact]
+    public void ShowsTitleSubtitleAndBreadcrumb()
+    {
+        var cut = Render<PageHeader>(p => p
+            .Add(x => x.Title, "Arizona Highway Maps")
+            .Add(x => x.Subtitle, "1930-1993")
+            .Add(x => x.Crumb, "Maps"));
+
+        Assert.Equal("Arizona Highway Maps", cut.Find("h1").TextContent);
+        Assert.Equal("1930-1993", cut.Find(".sub-title").TextContent);
+        Assert.Equal(["Home", "Maps"], cut.FindAll(".breadcrumb li").Select(li => li.TextContent.Trim()).ToArray());
+        Assert.Equal("/", cut.Find(".breadcrumb a").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void BreadcrumbDefaultsToTheTitle_AndCanHaveParents()
+    {
+        var cut = Render<PageHeader>(p => p
+            .Add(x => x.Title, "1921 Peace Dollar")
+            .Add(x => x.Parents, new List<(string, string)> { ("Collectibles", "/collectibles") }));
+
+        Assert.Empty(cut.FindAll(".sub-title"));
+        Assert.Equal(["Home", "Collectibles", "1921 Peace Dollar"], cut.FindAll(".breadcrumb li").Select(li => li.TextContent.Trim()).ToArray());
+        Assert.Equal("/collectibles", cut.FindAll(".breadcrumb a")[1].GetAttribute("href"));
+    }
+}
+
+public class SectionHeaderTests : UiTestContext
+{
+    [Fact]
+    public void Photography_OpensWithThePageHeader()
+    {
+        var cut = Render<Photography>();
+
+        Assert.Equal("Photography", cut.FindComponent<PageHeader>().Instance.Title);
+    }
+
+    [Fact]
+    public void Maps_OpensWithThePageHeader()
+    {
+        var header = Render<MapSearch>().FindComponent<PageHeader>().Instance;
+
+        Assert.Equal("Arizona Highway Maps", header.Title);
+        Assert.Equal("Maps", header.Crumb);
+    }
+
+    [Fact]
+    public void Collectibles_OpensWithThePageHeader_AndPutsSearchAboveTheGridOnPhones()
+    {
+        Portfolio.GetCollectiblesAsync(Arg.Any<SearchCriteria>()).Returns(new PaginatedResult<CollectibleModel>
+        {
+            Data = [new CollectibleModel { Id = 1, Description = "1921 Peace Dollar", CollectibleType = CollectibleType.Coin }],
+            TotalRecords = 1,
+            PageNumber = 1,
+            PageSize = 9,
+        });
+
+        var cut = Render<Portfolio.UI.Pages.Collectibles.Collectibles>();
+
+        Assert.Equal("Collectibles", cut.FindComponent<PageHeader>().Instance.Title);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".products > div")));
+        var sidebar = cut.Find(".collectibles-sidebar");
+        Assert.Contains("order-1", sidebar.ClassList);
+        Assert.DoesNotContain(sidebar.ClassList, c => c.StartsWith("order-2"));
+        Assert.Contains("order-2", cut.Find(".products").ParentElement!.ClassList);
+        Assert.Contains("col-6", cut.Find(".products > div").ClassList); // two per row on phones
+    }
+}
