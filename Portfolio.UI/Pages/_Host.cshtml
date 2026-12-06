@@ -18,8 +18,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no">
     <base href="/" />
-    <title>Mark Hollingsworth</title>
-    <meta name="description" content="Mark Hollingsworth: senior software developer in West Hartford, CT. Historical Arizona highway maps from 1930 to 1993, a coin collection and photography." />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
@@ -72,10 +70,11 @@
     <link rel="stylesheet" href="~/css/demo-resume.css">
     <link id="skinCSS" rel="stylesheet" href="css/skins/skin-resume-green.css">
 
-    <component type="typeof(HeadOutlet)" render-mode="Server" />
+    <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
 </head>
 <body data-plugin-page-transition>
-    <component type="typeof(App)" render-mode="Server" />
+    <component type="typeof(App)" render-mode="ServerPrerendered" />
+    <persist-component-state />
 
     @* Blazor shows this bar when the connection to the server fails or the page hits an error it can't recover from. *@
     <div id="blazor-error-ui" role="alert">

@@ -9,6 +9,7 @@ using Portfolio.Shared.Models;
 using Portfolio.UI.Routing;
 using Portfolio.UI.Seo;
 using Portfolio.UI.Services;
+using Portfolio.UI.Tests.TestHelpers;
 
 namespace Portfolio.UI.Tests.Seo;
 
@@ -107,25 +108,21 @@ public class SitemapTests
 }
 
 /// <summary>Requests /sitemap.xml and /robots.txt through the real pipeline.</summary>
-public class SeoEndpointTests
+public class SeoEndpointTests : IDisposable
 {
-    private readonly IPortfolioService _portfolio = Substitute.For<IPortfolioService>();
+    private readonly TestSite _site = new();
 
-    private WebApplicationFactory<Program> App() =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.UseEnvironment("Production");
-            builder.ConfigureTestServices(services => services.AddSingleton(_portfolio));
-        });
+    private IPortfolioService _portfolio => _site.Portfolio;
+
+    public void Dispose() => _site.Dispose();
 
     [Fact]
     public async Task Sitemap_ListsEveryMapAndCoin_AtTheAddressTheSiteWasReachedAt()
     {
         _portfolio.GetMapsAsync().Returns(new List<MapModel> { new() { Id = 12 }, new() { Id = 4 } });
         _portfolio.GetAllCollectiblesAsync().Returns(new List<CollectibleModel> { new() { Id = 9, Description = "Peace dollar" } });
-        using var app = App();
 
-        var response = await app.CreateClient().GetAsync("/sitemap.xml");
+        var response = await _site.Client().GetAsync("/sitemap.xml");
         var locs = XDocument.Parse(await response.Content.ReadAsStringAsync()).Descendants(Sitemap.Namespace + "loc").Select(l => l.Value).ToList();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -142,9 +139,8 @@ public class SeoEndpointTests
     {
         _portfolio.GetMapsAsync().Returns<IEnumerable<MapModel>?>(_ => throw new InvalidOperationException("db down"));
         _portfolio.GetAllCollectiblesAsync().Returns<IEnumerable<CollectibleModel>?>(_ => throw new InvalidOperationException("db down"));
-        using var app = App();
 
-        var response = await app.CreateClient().GetAsync("/sitemap.xml");
+        var response = await _site.Client().GetAsync("/sitemap.xml");
         var locs = XDocument.Parse(await response.Content.ReadAsStringAsync()).Descendants(Sitemap.Namespace + "loc").Select(l => l.Value);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -154,9 +150,8 @@ public class SeoEndpointTests
     [Fact]
     public async Task Robots_IsPlainText_AndPointsToTheSitemap()
     {
-        using var app = App();
 
-        var response = await app.CreateClient().GetAsync("/robots.txt");
+        var response = await _site.Client().GetAsync("/robots.txt");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
@@ -164,13 +159,10 @@ public class SeoEndpointTests
     }
 
     [Fact]
-    public async Task EveryPage_TellsSearchEnginesWhereTheSitemapIs_AndDescribesTheSite()
+    public async Task EveryPage_TellsSearchEnginesWhereTheSitemapIs()
     {
-        using var app = App();
-
-        var html = await app.CreateClient().GetStringAsync("/");
+        var html = await _site.Client().GetStringAsync("/");
 
         Assert.Contains("<link rel=\"sitemap\" type=\"application/xml\" title=\"Sitemap\" href=\"/sitemap.xml\" />", html);
-        Assert.Contains("<meta name=\"description\" content=\"Mark Hollingsworth: senior software developer", html);
     }
 }

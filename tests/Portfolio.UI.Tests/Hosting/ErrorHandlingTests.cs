@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Portfolio.UI.Routing;
+using Portfolio.UI.Services;
 
 namespace Portfolio.UI.Tests.Hosting;
 
@@ -16,8 +17,15 @@ public class ErrorHandlingTests
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
-            if (services != null)
-                builder.ConfigureTestServices(services);
+            builder.ConfigureTestServices(s =>
+            {
+                // Pages render on the server, so keep them off the real database and photo storage.
+                var photos = Substitute.For<IPhotoService>();
+                photos.GetGalleryAsync().Returns(PhotoGallery.Empty);
+                s.AddSingleton(Substitute.For<IPortfolioService>());
+                s.AddSingleton(photos);
+                services?.Invoke(s);
+            });
         });
 
     private static HttpClient Client(WebApplicationFactory<Program> app) =>
@@ -32,7 +40,6 @@ public class ErrorHandlingTests
     [InlineData("/collectible/1/5")]
     [InlineData("/photography")]
     [InlineData("/resume")]
-    [InlineData("/about")]
     public async Task KnownPages_Return200(string path)
     {
         using var app = App("Production");

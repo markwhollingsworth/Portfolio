@@ -31,4 +31,5 @@ else
     <div>
         <MapComponent Map="@MapDetail" />
     </div>
+    <SeoHead Title="@MapModel.GetMapTitle(MapDetail)" Description="@SeoDescription(MapDetail)" Path="@MapModel.GetMapLink(MapDetail.Id)" Image="@MapDetail.ImageUrl" />
 }

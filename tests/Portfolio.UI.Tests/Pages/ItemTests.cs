@@ -112,7 +112,11 @@ public class ItemTests : UiTestContext
 
         var cut = RenderItem();
 
-        Eventually.True(() => JSInterop.Invocations.Count(i => i.Identifier == "initializeGallery") >= 2);
+        // Once, after the first render: JavaScript has no browser to run in during the server render.
+        Eventually.True(() => JSInterop.Invocations.Count(i => i.Identifier == "initializeGallery") == 1);
+        cut.Render();
+        Thread.Sleep(300);
+        Assert.Single(JSInterop.Invocations, i => i.Identifier == "initializeGallery");
     }
 
     [Fact]
@@ -123,9 +127,9 @@ public class ItemTests : UiTestContext
 
         var cut = RenderItem();
 
-        // OnParametersSetAsync swallows its failure; OnAfterRenderAsync retries three times, then rethrows.
+        // OnAfterRenderAsync tries three times, then rethrows.
         Assert.Throws<JSException>(() => cut.WaitForState(() => false, TimeSpan.FromSeconds(5)));
-        Assert.Equal(4, JSInterop.Invocations.Count(i => i.Identifier == "initializeGallery"));
+        Assert.Equal(3, JSInterop.Invocations.Count(i => i.Identifier == "initializeGallery"));
     }
 
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];

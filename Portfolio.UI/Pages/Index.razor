@@ -1,8 +1,12 @@
 ﻿@page "/"
 @namespace Portfolio.UI.Pages
 @using Portfolio.UI.Models
+@implements IDisposable
 
-<PageTitle>Mark Hollingsworth | Code, Maps, Coins and Photographs</PageTitle>
+<SeoHead Title="Mark Hollingsworth | Software Developer, Coin Collector and Photographer"
+         Description="@Description"
+         Path="/"
+         Image="@_featured.FirstOrDefault()?.ImageUrl" />
 
 @* Hero: the newest photograph behind the greeting, darkened so the text stays readable. *@
 <section class="home-hero" style="@HeroStyle">
@@ -166,14 +170,28 @@
     /// <summary>The newest photograph as the hero background, or none (the CSS gradient shows instead).</summary>
     private string? HeroStyle => _featured.Count == 0 ? null : $"background-image: url('{_featured[0].ImageUrl}');";
 
+    [Inject]
+    public PersistentComponentState ApplicationState { get; set; } = default!;
+
+    private PrerenderedData? _prerendered;
+
+    /// <summary>What search engines show for the home page.</summary>
+    public const string Description =
+        "Mark Hollingsworth is a senior software developer in West Hartford, CT. " +
+        "Browse his coin collection, photography, historical Arizona highway maps and resume.";
+
     protected override async Task OnInitializedAsync()
     {
-        var photos = PhotoService.GetGalleryAsync();
-        var maps = PortfolioService.GetMapsAsync();
+        _prerendered = new PrerenderedData(ApplicationState);
+        var photos = PhotoService.GetGalleryAsync(); // Cached in memory, so the second render doesn't wait on storage.
+        var maps = _prerendered.LoadAsync("home:maps", async () =>
+            SpreadAcross((await PortfolioService.GetMapsAsync())?.Where(m => !string.IsNullOrWhiteSpace(m.ImageUrl)).ToList() ?? [], FeaturedMapCount).ToList());
 
         _featured = (await photos).Photos.Take(FeaturedCount).ToList();
-        _maps = SpreadAcross((await maps)?.Where(m => !string.IsNullOrWhiteSpace(m.ImageUrl)).ToList() ?? [], FeaturedMapCount);
+        _maps = await maps;
     }
+
+    public void Dispose() => _prerendered?.Dispose();
 
     /// <summary>
     /// Picks <paramref name="count"/> items evenly spaced through the list, always including the first and last,
