@@ -394,14 +394,4 @@ public class HomeHeroTests : UiTestContext
 
         Assert.Equal(["/resume", "/maps"], actions);
     }
-
-    [Fact]
-    public void FeatureCards_EachHaveAnIconAndAButtonToTheirSection()
-    {
-        var cards = Render<IndexPage>().FindAll(".home-feature");
-
-        Assert.Equal(["Maps", "Collectibles", "Resume"], cards.Select(c => c.QuerySelector(".card-title")!.TextContent).ToArray());
-        Assert.Equal(["/maps", "/collectibles", "/resume"], cards.Select(c => c.QuerySelector("a.btn")!.GetAttribute("href")).ToArray());
-        Assert.All(cards, c => Assert.NotNull(c.QuerySelector(".home-feature-icon i")));
-    }
 }

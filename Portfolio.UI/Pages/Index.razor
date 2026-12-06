@@ -1,5 +1,6 @@
 ﻿@page "/"
 @namespace Portfolio.UI.Pages
+@using Portfolio.UI.Models
 
 <PageTitle>Mark Hollingsworth | Code, Maps, Coins and Photographs</PageTitle>
 
@@ -29,37 +30,46 @@
     </div>
 </section>
 
+@* One full-width row per section: Collectibles, Photography, Maps, then the resume. *@
 <div class="container home-sections">
-    <div class="row g-4 home-features">
-        @foreach (var feature in Features)
-        {
-            <div class="col-md-6 col-lg-4" @key="feature.Href">
-                <div class="card home-feature h-100">
-                    <div class="card-body">
-                        <span class="home-feature-icon" aria-hidden="true"><i class="@feature.Icon"></i></span>
-                        <h2 class="card-title">@feature.Title</h2>
-                        <p>@feature.Text</p>
-                        <NavLink href="@feature.Href" class="btn btn-primary btn-modern btn-rounded font-weight-semibold">
-                            @feature.Action <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i>
-                        </NavLink>
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card home-section home-collectibles" id="homeCollectibles">
+                <div class="card-body">
+                    <div class="home-section-header">
+                        <div>
+                            <h2 class="card-title"><i class="fas fa-coins home-section-icon" aria-hidden="true"></i>Collectibles</h2>
+                            <p class="mb-0">
+                                Coins, currency and stamps have been an interest of mine since 1999.
+                                Browse the inventory, from Morgan dollars to Capped Bust halves.
+                            </p>
+                        </div>
+                        <NavLink href="/collectibles" class="btn btn-primary btn-modern btn-rounded font-weight-semibold home-section-link">View collectibles</NavLink>
+                    </div>
+                    <div class="home-strip home-strip-coins mt-4">
+                        @foreach (var coin in Coins)
+                        {
+                            <NavLink href="/collectibles" @key="coin.Src">
+                                <img src="@coin.Src" alt="@coin.Alt" loading="lazy" decoding="async" />
+                            </NavLink>
+                        }
                     </div>
                 </div>
             </div>
-        }
-    </div>
-    <div class="row mt-4">
+        </div>
+
         <div class="col-12">
-            <div class="card home-photography">
+            <div class="card home-section home-photography">
                 <div class="card-body">
-                    <div class="home-photography-header">
+                    <div class="home-section-header home-photography-header">
                         <div>
-                            <h2 class="card-title">Photography</h2>
+                            <h2 class="card-title"><i class="fas fa-camera home-section-icon" aria-hidden="true"></i>Photography</h2>
                             <p class="mb-0">
                                 Behind the camera, I'm drawn to landscapes, back roads and the small details that are easy to pass by.
                                 Browse the photographs I've taken, organized by subject and place.
                             </p>
                         </div>
-                        <NavLink href="/photography" class="btn btn-primary btn-modern btn-rounded font-weight-semibold home-photography-link">View photographs</NavLink>
+                        <NavLink href="/photography" class="btn btn-primary btn-modern btn-rounded font-weight-semibold home-section-link home-photography-link">View photographs</NavLink>
                     </div>
                     @if (_featured.Count > 0)
                     {
@@ -75,6 +85,52 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12">
+            <div class="card home-section home-maps" id="homeMaps">
+                <div class="card-body">
+                    <div class="home-section-header">
+                        <div>
+                            <h2 class="card-title"><i class="fas fa-map-marked-alt home-section-icon" aria-hidden="true"></i>Maps</h2>
+                            <p class="mb-0">
+                                Search and view Arizona highway maps spanning 1930 to 1993, scanned from ADOT and other sources.
+                            </p>
+                        </div>
+                        <NavLink href="/maps" class="btn btn-primary btn-modern btn-rounded font-weight-semibold home-section-link">View maps</NavLink>
+                    </div>
+                    @if (_maps.Count > 0)
+                    {
+                        <div class="home-strip home-strip-maps mt-4">
+                            @foreach (var map in _maps)
+                            {
+                                <NavLink href="@MapModel.GetMapLink(map.Id)" @key="map.Id" title="@MapModel.GetMapTitle(map)">
+                                    <img src="@map.ImageUrl" alt="@MapModel.GetMapTitle(map)" loading="lazy" decoding="async" />
+                                    <span class="home-strip-caption">@MapModel.GetMapDate(map)</span>
+                                </NavLink>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card home-section home-resume" id="homeResume">
+                <div class="card-body">
+                    <div class="home-resume-body">
+                        <img class="home-resume-photo" src="@HeadshotUrl" alt="Mark Hollingsworth" loading="lazy" decoding="async" />
+                        <div class="home-resume-text">
+                            <h2 class="card-title"><i class="fas fa-laptop-code home-section-icon" aria-hidden="true"></i>Resume</h2>
+                            <p class="mb-0" id="homeResumeSummary">
+                                I'm a Senior Software Developer who is comfortable working across the full stack,
+                                from SQL Server and APIs to the pages people use every day.
+                            </p>
+                        </div>
+                        <NavLink href="/resume" class="btn btn-primary btn-modern btn-rounded font-weight-semibold home-section-link">View resume</NavLink>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -82,21 +138,29 @@
     /// <summary>How many recent photos the home page previews.</summary>
     public const int FeaturedCount = 4;
 
+    /// <summary>How many maps the home page previews, spread from oldest to newest.</summary>
+    public const int FeaturedMapCount = 4;
+
+    /// <summary>The headshot also used on the resume page.</summary>
+    public const string HeadshotUrl = "https://numismatiststorage.blob.core.windows.net/general/1675634879009.jfif";
+
     [Inject]
     public IPhotoService PhotoService { get; set; } = default!;
 
-    private IReadOnlyList<Portfolio.UI.Models.PhotoModel> _featured = [];
+    [Inject]
+    public IPortfolioService PortfolioService { get; set; } = default!;
 
-    private sealed record Feature(string Title, string Text, string Href, string Action, string Icon);
+    private IReadOnlyList<PhotoModel> _featured = [];
+    private IReadOnlyList<MapModel> _maps = [];
 
-    private static readonly Feature[] Features =
+    public sealed record CoinImage(string Src, string Alt);
+
+    /// <summary>Photographs from the collection, kept in wwwroot/img/home/collectibles.</summary>
+    public static readonly CoinImage[] Coins =
     [
-        new("Maps", "Search and view Arizona highway maps spanning 1930 to 1993, scanned from ADOT and other sources.",
-            "/maps", "View maps", "fas fa-map-marked-alt"),
-        new("Collectibles", "Coins, currency and stamps have been an interest of mine since 1999. Browse the inventory here.",
-            "/collectibles", "View collectibles", "fas fa-coins"),
-        new("Resume", "Fourteen-plus years of C#/.NET: APIs, SQL Server, Azure, and teams that ship on schedule.",
-            "/resume", "View resume", "fas fa-laptop-code"),
+        new("img/home/collectibles/1888-o-morgan-dollar-obverse.jpg", "1888-O Morgan silver dollar, front"),
+        new("img/home/collectibles/1829-capped-bust-half-dollar-obverse.jpg", "1829 Capped Bust half dollar, front"),
+        new("img/home/collectibles/1888-o-morgan-dollar-reverse.jpg", "1888-O Morgan silver dollar, back"),
     ];
 
     /// <summary>The newest photograph as the hero background, or none (the CSS gradient shows instead).</summary>
@@ -104,6 +168,26 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _featured = (await PhotoService.GetGalleryAsync()).Photos.Take(FeaturedCount).ToList();
+        var photos = PhotoService.GetGalleryAsync();
+        var maps = PortfolioService.GetMapsAsync();
+
+        _featured = (await photos).Photos.Take(FeaturedCount).ToList();
+        _maps = SpreadAcross((await maps)?.Where(m => !string.IsNullOrWhiteSpace(m.ImageUrl)).ToList() ?? [], FeaturedMapCount);
+    }
+
+    /// <summary>
+    /// Picks <paramref name="count"/> items evenly spaced through the list, always including the first and last,
+    /// so the maps preview runs from the oldest map to the newest.
+    /// </summary>
+    public static IReadOnlyList<T> SpreadAcross<T>(IReadOnlyList<T> items, int count)
+    {
+        if (items.Count <= count)
+            return items;
+        if (count <= 1)
+            return items.Take(count).ToList();
+
+        return Enumerable.Range(0, count)
+            .Select(i => items[(int)Math.Round(i * (items.Count - 1) / (double)(count - 1))])
+            .ToList();
     }
 }

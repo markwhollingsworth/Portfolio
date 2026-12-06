@@ -125,6 +125,31 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
+    public void FooterColumns_PutContactInfoRightAfterTheIntro()
+    {
+        var columns = RenderAt("/").FindAll(".footer-columns > div").Select(c => c.QuerySelector("h5")!.TextContent.Trim()).ToArray();
+
+        Assert.Equal(["MARK HOLLINGSWORTH", "CONTACT INFO", "EXPLORE", "USEFUL LINKS"], columns);
+    }
+
+    [Fact]
+    public void FooterIntro_SaysSeniorSoftwareDeveloper()
+    {
+        var intro = RenderAt("/").Find(".footer-about").TextContent;
+
+        Assert.Contains("Senior Software Developer", intro);
+        Assert.DoesNotContain("C#/.NET", intro);
+    }
+
+    [Fact]
+    public void FooterCopyright_EndsWithAPeriod()
+    {
+        var copyright = RenderAt("/").FindAll(".footer-copyright p").Single(p => p.TextContent.Contains("All Rights")).TextContent.Trim();
+
+        Assert.EndsWith("All Rights Reserved.", copyright);
+    }
+
+    [Fact]
     public void FooterAdmin_IsHidden_WhenSignedOut()
     {
         var cut = RenderAt("/");
