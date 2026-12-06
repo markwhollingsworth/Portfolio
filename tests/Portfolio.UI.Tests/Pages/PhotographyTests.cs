@@ -364,3 +364,44 @@ public class IndexTests : UiTestContext
         Assert.All(images, i => Assert.Equal("lazy", i.GetAttribute("loading")));
     }
 }
+
+public class HomeHeroTests : UiTestContext
+{
+    [Fact]
+    public void Hero_UsesTheNewestPhotograph_AsItsBackground()
+    {
+        Photos.GetGalleryAsync().Returns(new PhotoGallery(
+        [
+            new PhotoModel { File = "old.jpg", Title = "Old", DateTaken = new DateOnly(2020, 1, 1) },
+            new PhotoModel { File = "new.jpg", Title = "New", DateTaken = new DateOnly(2024, 1, 1) },
+        ]));
+
+        var style = Render<IndexPage>().Find(".home-hero").GetAttribute("style");
+
+        Assert.Equal("background-image: url('img/photography/new.jpg');", style);
+    }
+
+    [Fact]
+    public void Hero_FallsBackToTheGradient_WithoutPhotographs()
+    {
+        Assert.Null(Render<IndexPage>().Find(".home-hero").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Hero_OffersTheResumeAndMaps()
+    {
+        var actions = Render<IndexPage>().FindAll(".home-hero-actions a").Select(a => a.GetAttribute("href")).ToArray();
+
+        Assert.Equal(["/resume", "/maps"], actions);
+    }
+
+    [Fact]
+    public void FeatureCards_EachHaveAnIconAndAButtonToTheirSection()
+    {
+        var cards = Render<IndexPage>().FindAll(".home-feature");
+
+        Assert.Equal(["Maps", "Collectibles", "Resume"], cards.Select(c => c.QuerySelector(".card-title")!.TextContent).ToArray());
+        Assert.Equal(["/maps", "/collectibles", "/resume"], cards.Select(c => c.QuerySelector("a.btn")!.GetAttribute("href")).ToArray());
+        Assert.All(cards, c => Assert.NotNull(c.QuerySelector(".home-feature-icon i")));
+    }
+}

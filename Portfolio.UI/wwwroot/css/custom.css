@@ -496,3 +496,285 @@
     object-fit: cover;
     background-color: #f1f1f1;
 }
+
+/* ==========================================================================
+   Site polish: shared look across pages, built on Porto's components.
+   ========================================================================== */
+
+/* Blazor focuses each page's h1 after navigation for screen readers; don't draw a box around it. */
+h1:focus,
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+    outline: none !important;
+}
+
+/* Header: a stronger wordmark with a green full stop. */
+#header .header-logo a {
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+    color: #212529;
+    text-decoration: none;
+}
+
+#header .header-logo a::after {
+    content: ".";
+    color: var(--primary, #319935);
+}
+
+/* Page title bands: keep long titles tidy on phones. */
+.page-header-modern h1 {
+    letter-spacing: -0.02em;
+}
+
+@media (max-width: 575.98px) {
+    .page-header-modern h1 {
+        font-size: 1.75rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .page-header-modern .sub-title {
+        font-size: 1rem;
+    }
+}
+
+/* Home: hero over the newest photograph (a green gradient when there are none). */
+.home-hero {
+    position: relative;
+    background-color: #1f3522;
+    background-image: linear-gradient(135deg, #18261a 0%, #2b6a2f 100%);
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    padding: 6.5rem 0 7.5rem;
+}
+
+.home-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(8, 12, 8, 0.85) 0%, rgba(8, 12, 8, 0.6) 55%, rgba(8, 12, 8, 0.35) 100%);
+}
+
+.home-hero > .container {
+    position: relative;
+}
+
+.home-hero-kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #9be09f;
+    margin-bottom: 1rem;
+}
+
+.home-hero-title {
+    color: #fff;
+    font-size: clamp(1.85rem, 4.2vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+}
+
+.home-hero-lead {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 1.15rem;
+    line-height: 1.7;
+    max-width: 40rem;
+    margin-bottom: 0;
+}
+
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.btn-hero-secondary {
+    color: #fff;
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.btn-hero-secondary:hover,
+.btn-hero-secondary:focus {
+    color: #212529;
+    background: #fff;
+    border-color: #fff;
+}
+
+/* Home: cards overlap the bottom of the hero. */
+.home-sections {
+    position: relative;
+    margin-top: -4rem;
+    padding-bottom: 4.5rem;
+}
+
+.home-feature,
+.home-photography {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(16, 24, 16, 0.09);
+}
+
+.home-feature {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(16, 24, 16, 0.13);
+}
+
+.home-feature .card-body,
+.home-photography .card-body {
+    padding: 2rem;
+}
+
+.home-feature .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.home-feature .card-body p {
+    flex-grow: 1;
+}
+
+.home-feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: rgba(49, 153, 53, 0.12);
+    color: var(--primary, #319935);
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.home-feature .card-title,
+.home-photography .card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #212529;
+    margin-bottom: 0.75rem;
+}
+
+.home-photography-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.home-photography-header > div {
+    flex: 1 1 26rem;
+}
+
+@media (max-width: 575.98px) {
+    .home-hero {
+        padding: 4rem 0 5.5rem;
+    }
+
+    .home-hero-lead {
+        font-size: 1.05rem;
+    }
+
+    .home-hero-actions .btn {
+        flex: 1 1 100%;
+    }
+
+    .home-sections {
+        margin-top: -3rem;
+    }
+
+    .home-feature .card-body,
+    .home-photography .card-body {
+        padding: 1.5rem;
+    }
+
+    .home-photography-link {
+        width: 100%;
+    }
+}
+
+/* Footer: readable links and copyright, and long addresses that wrap on phones. */
+#footer .footer-columns p,
+#footer .footer-columns a {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+#footer .footer-columns a:hover,
+#footer .footer-columns a.active {
+    color: #fff;
+}
+
+#footer .footer-contact a {
+    overflow-wrap: anywhere;
+}
+
+#footer .footer-copyright p {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+#footer .footer-copyright a {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* Collectibles: on phones the search and categories sit above the grid in a compact card. */
+@media (max-width: 991.98px) {
+    .collectibles-sidebar .sidebar {
+        background: #f7f7f7;
+        border-radius: 10px;
+        padding: 1rem 1rem 0.25rem;
+    }
+
+    .collectibles-sidebar h5 {
+        padding-top: 0.5rem !important;
+    }
+}
+
+/* Buttons: Porto's btn-modern text is very small; make calls to action easier to read and tap. */
+.home-hero-actions .btn,
+.home-feature .btn,
+.home-photography .btn {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+}
+
+.home-feature .btn,
+.home-photography .btn {
+    padding: 0.7rem 1.35rem;
+}
+
+/* Maps: on phones the decade shortcuts wrap as pill buttons instead of a long list. */
+@media (max-width: 991.98px) {
+    .map-quick-search {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .map-quick-search .nav-item {
+        border: 0 !important;
+    }
+
+    .map-quick-search .nav-link {
+        border: 1px solid #dee2e6 !important;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem !important;
+        font-size: 0.85rem;
+        background: #fff;
+    }
+
+    .map-quick-search .nav-link::before {
+        display: none !important;
+    }
+}

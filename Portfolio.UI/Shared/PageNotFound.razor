@@ -4,21 +4,7 @@
 <PageTitle>Page Not Found | Mark Hollingsworth</PageTitle>
 
 <div role="main" class="main page-not-found">
-    <section class="page-header page-header-modern bg-color-grey page-header-md">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12 align-self-center p-static order-2 text-center">
-                    <h1 class="font-weight-bold text-dark">404 - @Title</h1>
-                </div>
-                <div class="col-md-12 align-self-center order-1">
-                    <ul class="breadcrumb d-block text-center">
-                        <li><NavLink href="/" Match="NavLinkMatch.All">Home</NavLink></li>
-                        <li class="active">@Title</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
+    <PageHeader Title="@($"404 - {Title}")" Crumb="@Title" />
     <div class="container">
         <section class="http-error">
             <div class="row justify-content-center py-3">

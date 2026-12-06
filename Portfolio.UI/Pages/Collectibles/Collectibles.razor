@@ -2,16 +2,7 @@
 @namespace Portfolio.UI.Pages.Collectibles
 @using Portfolio.Shared.Enums
 
-<div class="container">
-    <div class="row">
-        <div class="col">
-            <ul class="breadcrumb breadcrumb-style-2 d-block text-4 mb-4">
-                <li><NavLink href="/" class="text-color-default text-color-hover-primary text-decoration-none">Home</NavLink></li>
-                <li class="text-color-default text-color-hover-primary text-decoration-none">Collectibles</li>
-            </ul>
-        </div>
-    </div>
-</div>
+<PageHeader Title="Collectibles" Subtitle="Coins, currency and stamps, collected since 1999" />
 
 <div role="main" class="main shop pt-4">
     <div class="container">
@@ -24,7 +15,7 @@
             }
             else
             {
-                <div class="col-lg-3 order-2 order-lg-1">
+                <div class="col-lg-3 order-1 mb-4 mb-lg-0 collectibles-sidebar">
                     <aside class="sidebar">
                         <div class="input-group mb-3 pb-1">
                             <input class="form-control text-1"
@@ -149,7 +140,7 @@
 
                 @if (_collectibles.Count == 0)
                 {
-                    <div class="col-lg-9 order-1 order-lg-2">
+                    <div class="col-lg-9 order-2">
                         <p>
                             We couldn’t find anything matching your search. Please try adjusting your filters.
                         </p>
@@ -157,11 +148,11 @@
                 }
                 else
                 {
-                    <div class="col-lg-9 order-1 order-lg-2">
+                    <div class="col-lg-9 order-2">
                         <div class="row products product-thumb-info-list">
                             @foreach (var collectible in _collectibles)
                             {
-                                <div class="col-sm-6 col-lg-4" @key="collectible.Id">
+                                <div class="col-6 col-lg-4" @key="collectible.Id">
                                     <div class="product mb-0">
                                         <div class="product-thumb-info border-0 mb-3">
                                             <div class="product-thumb-info-badges-wrapper">
