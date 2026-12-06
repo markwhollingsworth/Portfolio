@@ -45,6 +45,9 @@ public abstract class UiTestContext : BunitContext
         Auth.SetPolicies(policies);
     }
 
+    /// <summary>Stands in for the state the server render hands to the live render (see PrerenderedData).</summary>
+    protected BunitPersistentComponentState PersistentState { get; }
+
     protected UiTestContext()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -56,6 +59,7 @@ public abstract class UiTestContext : BunitContext
         Services.AddSingleton(Portfolio);
         Photos.GetGalleryAsync().Returns(PhotoGallery.Empty);
         Services.AddSingleton(Photos);
+        PersistentState = AddBunitPersistentComponentState();
         Services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder().AddInMemoryCollection(Settings).Build());
     }
 }

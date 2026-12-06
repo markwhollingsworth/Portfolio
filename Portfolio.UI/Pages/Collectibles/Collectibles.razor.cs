@@ -7,7 +7,7 @@ using Portfolio.UI.Services;
 
 namespace Portfolio.UI.Pages.Collectibles
 {
-    public partial class Collectibles : ComponentBase
+    public partial class Collectibles : ComponentBase, IDisposable
     {
         [Inject]
         public IPortfolioService PortfolioService { get; set; } = default!;
@@ -60,39 +60,53 @@ namespace Portfolio.UI.Pages.Collectibles
             }
         }
 
+        [Inject]
+        public PersistentComponentState ApplicationState { get; set; } = default!;
+
+        private PrerenderedData? _prerendered;
+
         protected override async Task OnInitializedAsync()
         {
-            await LoadInventoryAsync(_currentPage, CoinDenomination.All);
+            // The first page is rendered on the server too; hand it to the live render instead of reading it twice.
+            _prerendered = new PrerenderedData(ApplicationState);
+            Apply(await _prerendered.LoadAsync("collectibles:first-page", () => FetchAsync(_currentPage, CoinDenomination.All)));
         }
 
-        private async Task LoadInventoryAsync(int pageNumber, CoinDenomination selectedDenomination)
+        private async Task LoadInventoryAsync(int pageNumber, CoinDenomination selectedDenomination) =>
+            Apply(await FetchAsync(pageNumber, selectedDenomination));
+
+        /// <summary>One page of the inventory, or null if it couldn't be read (the page then says nothing matched).</summary>
+        private async Task<PaginatedResult<CollectibleModel>?> FetchAsync(int pageNumber, CoinDenomination selectedDenomination)
         {
             try
             {
-                var searchCriteria = new SearchCriteria(pageNumber, _pageSize, selectedDenomination, _searchTerm);
-                var result = await PortfolioService.GetCollectiblesAsync(searchCriteria);
-
-                if (result != null)
-                {
-                    _allCollectibles = result.Data.ToList();
-                    _collectibles = result.Data.ToList(); // Set directly, no additional filtering needed
-                    _currentPage = result.PageNumber;
-                    _pageSize = result.PageSize;
-                    _totalRecords = result.TotalRecords;
-                    _totalPages = result.TotalPages;
-                }
-                else
-                {
-                    _collectibles = new List<CollectibleModel>();
-                    _allCollectibles = new List<CollectibleModel>();
-                }
+                return await PortfolioService.GetCollectiblesAsync(new SearchCriteria(pageNumber, _pageSize, selectedDenomination, _searchTerm));
             }
             catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private void Apply(PaginatedResult<CollectibleModel>? result)
+        {
+            if (result != null)
+            {
+                _allCollectibles = result.Data.ToList();
+                _collectibles = result.Data.ToList(); // Set directly, no additional filtering needed
+                _currentPage = result.PageNumber;
+                _pageSize = result.PageSize;
+                _totalRecords = result.TotalRecords;
+                _totalPages = result.TotalPages;
+            }
+            else
             {
                 _collectibles = new List<CollectibleModel>();
                 _allCollectibles = new List<CollectibleModel>();
             }
         }
+
+        public void Dispose() => _prerendered?.Dispose();
 
         private void ToggleCoinsSubmenu()
         {

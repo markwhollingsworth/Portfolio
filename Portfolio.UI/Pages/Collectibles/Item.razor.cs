@@ -11,7 +11,7 @@ using Portfolio.UI.Services;
 
 namespace Portfolio.UI.Pages
 {
-    public partial class Item : ComponentBase
+    public partial class Item : ComponentBase, IDisposable
     {
         [Parameter]
         public int Id { get; set; }
@@ -57,51 +57,93 @@ namespace Portfolio.UI.Pages
         public DenominationModel? Denomination { get; set; }
         public GradingCompanyModel? GradingCompany { get; set; }
 
+        [Inject]
+        public PersistentComponentState ApplicationState { get; set; } = default!;
+
+        private PrerenderedData? _prerendered;
+
+        /// <summary>The collectible the photo gallery was last set up for, so it's set up once per item.</summary>
+        private int? _galleryFor;
+
+        /// <summary>Everything the page loads, handed from the server render to the live one in one piece.</summary>
+        public sealed record ItemData(
+            CollectibleModel? Collectible,
+            MintModel? Mint,
+            DenominationModel? Denomination,
+            GradingCompanyModel? GradingCompany,
+            List<string> Images);
+
         protected override async Task OnInitializedAsync()
         {
-            await LoadCollectibleAsync();
+            _prerendered = new PrerenderedData(ApplicationState);
+            Apply(await _prerendered.LoadAsync($"collectible:{CollectibleType}:{Id}", LoadCollectibleAsync));
         }
 
+        /// <summary>
+        /// Sets up the theme's photo gallery once the item is on screen, and again after moving to another item.
+        /// JavaScript can only run after rendering: the server's first render (for search engines) has no browser.
+        /// </summary>
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            if (firstRender && Collectible != null)
-            {
-                // Add delay to ensure libraries are loaded
-                await Task.Delay(100);
+            if (Collectible == null || _galleryFor == Collectible.Id)
+                return;
 
-                // Retry logic in case libraries aren't ready
-                for (int i = 0; i < 3; i++)
-                {
-                    try
-                    {
-                        await JSRuntime.InvokeVoidAsync("initializeGallery");
-                        break; // Success, exit retry loop
-                    }
-                    catch (JSException)
-                    {
-                        if (i == 2) throw; // Rethrow on final attempt
-                        await Task.Delay(200); // Wait before retry
-                    }
-                }
-            }
-        }
+            _galleryFor = Collectible.Id;
 
-        protected override async Task OnParametersSetAsync()
-        {
-            // Reinitialize when parameters change (navigating between items)
-            if (Collectible != null)
+            // The theme's scripts may still be loading, so wait a little and retry.
+            await Task.Delay(100);
+            for (int i = 0; i < 3; i++)
             {
-                await Task.Delay(100);
                 try
                 {
                     await JSRuntime.InvokeVoidAsync("initializeGallery");
+                    break;
                 }
                 catch (JSException)
                 {
-                    // Library not ready, ignore
+                    if (i == 2) throw;
+                    await Task.Delay(200);
                 }
             }
         }
+
+        /// <summary>What search engines show for the item: what it is, where it was minted, who graded it and its price.</summary>
+        public string SeoDescription => DescribeForSearch(Collectible, Mint, Denomination, GradingCompany);
+
+        public static string DescribeForSearch(CollectibleModel? collectible, MintModel? mint, DenominationModel? denomination, GradingCompanyModel? grader)
+        {
+            if (collectible == null)
+                return string.Empty;
+
+            var details = new List<string>();
+            if (!string.IsNullOrWhiteSpace(denomination?.Description))
+                details.Add($"a {denomination.Description.Trim().ToLowerInvariant()}");
+            if (!string.IsNullOrWhiteSpace(mint?.Name))
+                details.Add($"from the {mint.Name.Trim()} mint");
+            if (!string.IsNullOrWhiteSpace(grader?.Description))
+                details.Add($"certified by {grader.Description.Trim()}");
+
+            var text = collectible.Description.Trim().TrimEnd('.');
+            text += details.Count > 0 ? $": {string.Join(", ", details)}, in" : ", in";
+            text += " Mark Hollingsworth's coin collection.";
+            if (collectible.IsForSale && collectible.ListPrice > 0)
+                text += $" For sale at {collectible.ListPrice.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))}.";
+
+            return text;
+        }
+
+        private void Apply(ItemData data)
+        {
+            Collectible = data.Collectible;
+            Mint = data.Mint;
+            Denomination = data.Denomination;
+            GradingCompany = data.GradingCompany;
+            Images = data.Images;
+            SelectedImage = Images.FirstOrDefault();
+            NotFound = data.Collectible == null;
+        }
+
+        public void Dispose() => _prerendered?.Dispose();
 
         /// <summary>True once the lookup found nothing for this address, so the page shows "not found" instead of empty details.</summary>
         public bool NotFound { get; private set; }
@@ -110,23 +152,19 @@ namespace Portfolio.UI.Pages
         /// Loads the collectible and its lookups. A failure is not caught here: it reaches the layout's error
         /// boundary, which shows the error message rather than an empty page that looks like a missing item.
         /// </summary>
-        private async Task LoadCollectibleAsync()
+        private async Task<ItemData> LoadCollectibleAsync()
         {
             var result = await PortfolioService.GetCollectibleByIdAsync(Id, (CollectibleType)CollectibleType);
 
             if (result == null)
-            {
-                NotFound = true;
-                return;
-            }
+                return new ItemData(null, null, null, null, []);
 
-            GradingCompany = result.GradingCompanyId.HasValue ? await PortfolioService.GetGradingCompanyByIdAsync(result.GradingCompanyId.Value) : null;
-            Mint = result.MintId.HasValue ? await PortfolioService.GetMintByIdAsync(result.MintId.Value) : null;
-            Denomination = result.DenominationId.HasValue ? await PortfolioService.GetDenominationByIdAsync(result.DenominationId.Value) : null;
-            Images = (await PortfolioService.GetCollectibleImagesAsync(result.Id) ?? []).ToList();
-            SelectedImage = Images.FirstOrDefault();
+            var grader = result.GradingCompanyId.HasValue ? await PortfolioService.GetGradingCompanyByIdAsync(result.GradingCompanyId.Value) : null;
+            var mint = result.MintId.HasValue ? await PortfolioService.GetMintByIdAsync(result.MintId.Value) : null;
+            var denomination = result.DenominationId.HasValue ? await PortfolioService.GetDenominationByIdAsync(result.DenominationId.Value) : null;
+            var images = (await PortfolioService.GetCollectibleImagesAsync(result.Id) ?? []).ToList();
 
-            Collectible = result;
+            return new ItemData(result, mint, denomination, grader, images);
         }
 
         /// <summary>Uploads photos chosen by the signed-in owner and adds them to the gallery.</summary>

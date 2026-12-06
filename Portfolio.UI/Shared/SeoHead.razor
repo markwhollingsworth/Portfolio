@@ -1,0 +1,87 @@
+@namespace Portfolio.UI.Pages
+@inject NavigationManager Navigation
+
+@* A page's title and what search engines and link previews show for it. Rendered into <head> by the HeadOutlet. *@
+<PageTitle>@FullTitle</PageTitle>
+<HeadContent>
+    <meta name="description" content="@ShortDescription" />
+    @if (NoIndex)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    else if (CanonicalUrl is { } canonical)
+    {
+        <link rel="canonical" href="@canonical" />
+    }
+    <meta property="og:site_name" content="@SiteName" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@FullTitle" />
+    <meta property="og:description" content="@ShortDescription" />
+    @if (CanonicalUrl is { } url)
+    {
+        <meta property="og:url" content="@url" />
+    }
+    @if (AbsoluteImageUrl is { } image)
+    {
+        <meta property="og:image" content="@image" />
+        <meta name="twitter:card" content="summary_large_image" />
+    }
+    else
+    {
+        <meta name="twitter:card" content="summary" />
+    }
+</HeadContent>
+
+@code {
+    public const string SiteName = "Mark Hollingsworth";
+
+    /// <summary>Search results show about this many characters of a description.</summary>
+    public const int MaxDescriptionLength = 160;
+
+    /// <summary>The page's own title. " | Mark Hollingsworth" is added unless it already names the site.</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Description { get; set; } = string.Empty;
+
+    /// <summary>The page's preferred address, such as /maps or /map/12, so variants like /MAPS/ or ?query count as one page.</summary>
+    [Parameter]
+    public string? Path { get; set; }
+
+    /// <summary>A picture for link previews: absolute, site-rooted or relative to the site.</summary>
+    [Parameter]
+    public string? Image { get; set; }
+
+    /// <summary>For pages search engines shouldn't list, such as "not found".</summary>
+    [Parameter]
+    public bool NoIndex { get; set; }
+
+    private string FullTitle => FormatTitle(Title);
+
+    private string? CanonicalUrl => Path == null ? null : Navigation.BaseUri.TrimEnd('/') + Path;
+
+    private string? AbsoluteImageUrl =>
+        string.IsNullOrWhiteSpace(Image) ? null
+        : Uri.TryCreate(Image, UriKind.Absolute, out var absolute) && absolute.Scheme.StartsWith("http") ? Image
+        : Navigation.BaseUri.TrimEnd('/') + "/" + Image.TrimStart('/');
+
+    private string ShortDescription => Shorten(Description);
+
+    public static string FormatTitle(string title) =>
+        string.IsNullOrWhiteSpace(title) ? SiteName
+        : title.Contains(SiteName, StringComparison.OrdinalIgnoreCase) ? title
+        : $"{title} | {SiteName}";
+
+    /// <summary>Collapses whitespace and trims to <see cref="MaxDescriptionLength"/> at a word, adding an ellipsis.</summary>
+    public static string Shorten(string? text)
+    {
+        var clean = string.Join(' ', (text ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (clean.Length <= MaxDescriptionLength)
+            return clean;
+
+        var cut = clean[..(MaxDescriptionLength - 1)];
+        var space = cut.LastIndexOf(' ');
+        return (space > MaxDescriptionLength / 2 ? cut[..space] : cut).TrimEnd(',', ';', ':', '.', '-', ' ') + "…";
+    }
+}

@@ -1,6 +1,9 @@
 ﻿@namespace Portfolio.UI.Pages
 @inherits LayoutComponentBase
 
+@* The fallback title; a page's own SeoHead or PageTitle, rendered later, replaces it. *@
+<PageTitle>@SeoHead.SiteName</PageTitle>
+
 <div class="page">
     <div class="main-wrapper">
 		<header id="header" class="header-effect-shrink" data-plugin-options="{'stickyEnabled': true, 'stickyEffect': 'shrink', 'stickyEnableOnBoxed': false, 'stickyEnableOnMobile': false, 'stickyStartAt': 70, 'stickyChangeLogo': false, 'stickyHeaderContainerHeight': 70}">
