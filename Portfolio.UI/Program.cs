@@ -6,6 +6,7 @@ using Portfolio.Shared.Interfaces;
 using Portfolio.Shared.Interfaces.Collectibles;
 using Portfolio.UI.Routing;
 using Portfolio.UI.Security;
+using Portfolio.UI.Seo;
 using Portfolio.UI.Services;
 using Portfolio.UI.Services.Images;
 using Portfolio.UI.Services.Photos;
@@ -74,5 +75,6 @@ app.MapBlazorHub(options =>
 });
 app.MapControllers();
 app.MapAccountEndpoints();
+app.MapSeoEndpoints();
 app.MapFallbackToPage("/_Host");
 app.Run();

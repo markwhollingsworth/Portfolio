@@ -8,4 +8,7 @@ public static class SiteLinks
 
     /// <summary>The file name the resume is saved as when downloaded.</summary>
     public const string ResumeFileName = "Mark_Hollingsworth_Resume.pdf";
+
+    /// <summary>The XML sitemap for search engines, linked from the footer and the page head.</summary>
+    public const string Sitemap = Seo.Sitemap.SitemapPath;
 }

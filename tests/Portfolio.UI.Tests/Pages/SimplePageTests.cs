@@ -66,6 +66,17 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
+    public void FooterSitemapLink_OpensTheXmlSitemap_InANewTab()
+    {
+        var link = RenderAt("/").Find("#footerUseful #footerSitemapLink");
+
+        Assert.Equal("Sitemap", link.TextContent.Trim());
+        Assert.Equal("/sitemap.xml", link.GetAttribute("href"));
+        // A same-tab link would be caught by the Blazor router, which has no /sitemap.xml page.
+        Assert.Equal("_blank", link.GetAttribute("target"));
+    }
+
+    [Fact]
     public void FooterExplore_ListsEverySection_ForPhonesWhereTheNavIsCollapsed()
     {
         var links = RenderAt("/").FindAll("#footerExplore a")
