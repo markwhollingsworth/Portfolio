@@ -84,6 +84,21 @@
         <a class="dismiss" role="button" aria-label="Dismiss">&times;</a>
     </div>
 
+    @* Blazor finds this by id and uses it instead of its own "Rejoining the server..." box, adding a class for each
+       connection state (components-reconnect-show, -failed, ...). custom.css shows the message for the current state. *@
+    <div id="components-reconnect-modal" role="status" aria-live="polite">
+        <span class="reconnect-trying">
+            <span class="reconnect-spinner" aria-hidden="true"></span>
+            Lost connection for a moment. Reconnecting&hellip;
+        </span>
+        <span class="reconnect-lost">
+            <i class="fas fa-plug me-2" aria-hidden="true"></i>
+            The connection to the site was lost.
+            @* A bare href="" would go to the home page (because of <base href="/">), so reload this page instead. *@
+            <a href="" class="reload" onclick="location.reload(); return false;">Reload the page</a>
+        </span>
+    </div>
+
     <script src="_framework/blazor.server.js"></script>
 </body>
 </html>
