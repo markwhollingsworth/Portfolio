@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Portfolio.Shared.Models;
 using Portfolio.UI.Models;
 using Portfolio.UI.Pages;
 using Portfolio.UI.Services;
@@ -387,11 +388,44 @@ public class HomeHeroTests : UiTestContext
         Assert.Null(Render<IndexPage>().Find(".home-hero").GetAttribute("style"));
     }
 
-    [Fact]
-    public void Hero_OffersTheResumeAndMaps()
-    {
-        var actions = Render<IndexPage>().FindAll(".home-hero-actions a").Select(a => a.GetAttribute("href")).ToArray();
+    private static string[][] Stats(IRenderedComponent<IndexPage> cut) =>
+        cut.FindAll("#homeStats .home-hero-stat")
+            .Select(s => new[] { s.QuerySelector("dd")!.TextContent, s.QuerySelector("dt")!.TextContent })
+            .ToArray();
 
-        Assert.Equal(["/resume", "/maps"], actions);
+    [Fact]
+    public void Hero_ShowsTheCollectionAtAGlance_InsteadOfButtons()
+    {
+        Photos.GetGalleryAsync().Returns(new PhotoGallery(
+        [
+            new PhotoModel { File = "a.jpg", Title = "A", DateTaken = new DateOnly(2020, 1, 1) },
+            new PhotoModel { File = "b.jpg", Title = "B", DateTaken = new DateOnly(2021, 1, 1) },
+        ]));
+        Portfolio.GetMapsAsync().Returns(
+        [
+            new MapModel { Id = 1, Year = "1956", State = "AZ" },
+            new MapModel { Id = 2, Year = "1930", State = "AZ", ImageUrl = "https://maps.test/2.jpg" },
+            new MapModel { Id = 3, Year = "1993", State = "AZ" },
+            new MapModel { Id = 4, Year = "n.d.", State = "AZ" },
+        ]);
+
+        var cut = Render<IndexPage>();
+
+        Assert.Equal(
+        [
+            ["4", "Historic road maps"],
+            ["1930–1993", "Years the maps cover"],
+            ["2", "Photographs"],
+            ["1999", "Collecting coins since"],
+        ], Stats(cut));
+        Assert.Empty(cut.FindAll(".home-hero a"));
+    }
+
+    [Fact]
+    public void Hero_LeavesOutCountsItCouldNotLoad()
+    {
+        Portfolio.GetMapsAsync().Returns((IEnumerable<MapModel>?)null);
+
+        Assert.Equal([["1999", "Collecting coins since"]], Stats(Render<IndexPage>()));
     }
 }

@@ -623,24 +623,56 @@ h1:focus,
     margin-bottom: 0;
 }
 
-.home-hero-actions {
+/* Home: the collection at a glance, a big number over a small label, divided by thin rules. */
+.home-hero-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: 1.25rem 0;
+    margin: 2.25rem 0 0;
 }
 
-.btn-hero-secondary {
+.home-hero-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 1.75rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.home-hero-stat:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.home-hero-stat dd {
+    margin: 0;
     color: #fff;
-    background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.85);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
 }
 
-.btn-hero-secondary:hover,
-.btn-hero-secondary:focus {
-    color: #212529;
-    background: #fff;
-    border-color: #fff;
+.home-hero-stat dt {
+    margin-top: 0.35rem;
+    color: #9be09f;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Below desktop width the four stats don't fit on one line, so they sit in a 2 x 2 grid without dividers. */
+@media (max-width: 991.98px) {
+    .home-hero-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 14rem));
+        gap: 1.25rem 1rem;
+    }
+
+    .home-hero-stat {
+        padding: 0;
+        border-left: 0;
+    }
 }
 
 /* Home: cards overlap the bottom of the hero. */
@@ -657,10 +689,6 @@ h1:focus,
 
     .home-hero-lead {
         font-size: 1.05rem;
-    }
-
-    .home-hero-actions .btn {
-        flex: 1 1 100%;
     }
 
     .home-sections {
@@ -702,12 +730,6 @@ h1:focus,
     .collectibles-sidebar h5 {
         padding-top: 0.5rem !important;
     }
-}
-
-/* Buttons: Porto's btn-modern text is very small; make calls to action easier to read and tap. */
-.home-hero-actions .btn {
-    font-size: 0.85rem;
-    letter-spacing: 0.02em;
 }
 
 /* Maps: on phones the decade shortcuts wrap as pill buttons instead of a long list. */
