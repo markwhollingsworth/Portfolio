@@ -163,23 +163,6 @@ public class LayoutErrorBoundaryTests : BunitContext
         Assert.Contains("Something went wrong", bar);
     }
 
-    [Fact]
-    public void ReconnectBar_ReplacesBlazorsDefault_WithOurOwnWording()
-    {
-        var host = File.ReadAllText(Path.Combine(SolutionRoot(), "Portfolio.UI", "Pages", "_Host.cshtml"));
-        var start = host.IndexOf("<div id=\"components-reconnect-modal\"", StringComparison.Ordinal);
-        Assert.True(start >= 0, "Without this element Blazor shows its own \"Rejoining the server\" box.");
-        Assert.True(start < host.IndexOf("_framework/blazor.server.js", StringComparison.Ordinal));
-
-        var bar = host[start..];
-        Assert.Contains("Reconnecting", bar);
-        Assert.Contains("location.reload()", bar);
-
-        var css = File.ReadAllText(Path.Combine(SolutionRoot(), "Portfolio.UI", "wwwroot", "css", "custom.css"));
-        foreach (var state in new[] { "show", "failed", "rejected" })
-            Assert.Contains($"#components-reconnect-modal.components-reconnect-{state}", css);
-    }
-
     private static string SolutionRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

@@ -21,16 +21,19 @@
                     Have a look around: old Arizona road maps, coins older than most legacy code,
                     and photos from every time I took the long way.
                 </p>
-                <div class="home-hero-actions">
-                    <NavLink href="/resume" class="btn btn-primary btn-modern btn-rounded font-weight-semibold px-4 py-3">
-                        <i class="fas fa-file-alt me-2" aria-hidden="true"></i>See my resume
-                    </NavLink>
-                    <NavLink href="/maps" class="btn btn-hero-secondary btn-modern btn-rounded font-weight-semibold px-4 py-3">
-                        <i class="fas fa-map-marked-alt me-2" aria-hidden="true"></i>Browse the maps
-                    </NavLink>
-                </div>
             </div>
         </div>
+        @* The collection at a glance, in its own full-width row so all four fit on one line. The sections below
+           already link to each page, so these are facts, not buttons. *@
+        <dl class="home-hero-stats" id="homeStats">
+            @foreach (var stat in Stats)
+            {
+                <div class="home-hero-stat" @key="stat.Label">
+                    <dt>@stat.Label</dt>
+                    <dd>@stat.Value</dd>
+                </div>
+            }
+        </dl>
     </div>
 </section>
 
@@ -154,8 +157,35 @@
     [Inject]
     public IPortfolioService PortfolioService { get; set; } = default!;
 
+    /// <summary>The year coin collecting started, also mentioned in the Collectibles section.</summary>
+    public const int CollectingSince = 1999;
+
     private IReadOnlyList<PhotoModel> _featured = [];
     private IReadOnlyList<MapModel> _maps = [];
+    private int _mapCount;
+    private int? _firstMapYear;
+    private int? _lastMapYear;
+    private int _photoCount;
+
+    /// <summary>What the map preview needs, saved by the server render so the live render doesn't query again.</summary>
+    public sealed record MapSummary(List<MapModel> Featured, int Count, int? FirstYear, int? LastYear);
+
+    public sealed record HeroStat(string Value, string Label);
+
+    /// <summary>The hero's stats. A count that's zero (say, storage is down) is left out rather than shown as 0.</summary>
+    public IEnumerable<HeroStat> Stats
+    {
+        get
+        {
+            if (_mapCount > 0)
+                yield return new(_mapCount.ToString("N0"), _mapCount == 1 ? "Historic road map" : "Historic road maps");
+            if (_firstMapYear is { } first && _lastMapYear is { } last && last > first)
+                yield return new($"{first}–{last}", "Years the maps cover");
+            if (_photoCount > 0)
+                yield return new(_photoCount.ToString("N0"), _photoCount == 1 ? "Photograph" : "Photographs");
+            yield return new(CollectingSince.ToString(), "Collecting coins since");
+        }
+    }
 
     public sealed record CoinImage(string Src, string Alt);
 
@@ -184,11 +214,25 @@
     {
         _prerendered = new PrerenderedData(ApplicationState);
         var photos = PhotoService.GetGalleryAsync(); // Cached in memory, so the second render doesn't wait on storage.
-        var maps = _prerendered.LoadAsync("home:maps", async () =>
-            SpreadAcross((await PortfolioService.GetMapsAsync())?.Where(m => !string.IsNullOrWhiteSpace(m.ImageUrl)).ToList() ?? [], FeaturedMapCount).ToList());
+        var maps = _prerendered.LoadAsync("home:maps", async () => Summarize((await PortfolioService.GetMapsAsync())?.ToList() ?? []));
 
-        _featured = (await photos).Photos.Take(FeaturedCount).ToList();
-        _maps = await maps;
+        var gallery = await photos;
+        _featured = gallery.Photos.Take(FeaturedCount).ToList();
+        _photoCount = gallery.Photos.Count;
+
+        var summary = await maps;
+        _maps = summary.Featured;
+        _mapCount = summary.Count;
+        _firstMapYear = summary.FirstYear;
+        _lastMapYear = summary.LastYear;
+    }
+
+    /// <summary>The preview maps (scans only, oldest to newest), plus the count and year range of every map.</summary>
+    public static MapSummary Summarize(IReadOnlyList<MapModel> maps)
+    {
+        var years = maps.Select(m => int.TryParse(m.Year, out var y) ? y : (int?)null).OfType<int>().ToList();
+        var featured = SpreadAcross(maps.Where(m => !string.IsNullOrWhiteSpace(m.ImageUrl)).ToList(), FeaturedMapCount).ToList();
+        return new(featured, maps.Count, years.Count > 0 ? years.Min() : null, years.Count > 0 ? years.Max() : null);
     }
 
     public void Dispose() => _prerendered?.Dispose();
