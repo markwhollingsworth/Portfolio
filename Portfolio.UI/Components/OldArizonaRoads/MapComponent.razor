@@ -32,23 +32,23 @@
 			<div class="col">
 				<div class="blog-posts single-post">
 					<article class="post post-large blog-single-post border-0 m-0 p-0">
-					<div class="container mapContainer py4" style="width: 100%; height: 70%;">
-						<div class="card">
-							<div class="card-body">
-								<div class="jumbotron jumbotron-fluid h-75">
-									<div id="mapContainer" style="width: 100%; min-height: 600px; height: 70vh; position: relative;">
-										@if (!_isMapLoaded)
-										{
-											<div class="d-flex justify-content-center align-items-center h-100">
-												<div class="spinner-border text-primary" role="status">
-													<span class="visually-hidden">Loading map...</span>
-												</div>
-											</div>
-										}
+					<div class="container map-detail">
+						<figure class="map-viewer">
+							<div id="mapContainer" class="map-viewer-canvas">
+								@if (!_isMapLoaded)
+								{
+									<div class="d-flex justify-content-center align-items-center h-100">
+										<div class="spinner-border text-primary" role="status">
+											<span class="visually-hidden">Loading map...</span>
+										</div>
 									</div>
-								</div>
+								}
 							</div>
-						</div>
+						</figure>
+						<p class="map-viewer-hint">
+							<span class="d-none d-md-inline">Drag to pan, scroll to zoom, or use the toolbar. Full screen is the arrows button.</span>
+							<span class="d-md-none">Drag to pan and pinch to zoom. Tap the arrows button for full screen, or scroll the page from outside the map.</span>
+						</p>
 						<div class="post-content ms-0">
 							<div class="post-meta">
 								<span><i class="far fa-user"></i>By
